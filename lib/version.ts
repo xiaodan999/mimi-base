@@ -30,6 +30,21 @@ export function sameBuild(a: { sha: string }, b: { sha: string }): boolean {
     return a.sha.toLowerCase() === b.sha.toLowerCase();
 }
 
+/**
+ * Whether a waiting service worker is worth interrupting the user for. A page
+ * that already runs the deployed build does not need a prompt: navigations are
+ * network-first, so the next open picks up this build anyway, and handing the
+ * worker control only refreshes the offline cache. A failed check (`null`)
+ * keeps the prompt, because the cached shell may be a build behind.
+ */
+export function shouldPromptForUpdate(
+    deployed: DeployedVersion | null,
+    runningSha: string,
+): boolean {
+    if (!deployed) return true;
+    return !sameBuild(deployed, { sha: runningSha });
+}
+
 function readString(value: unknown): string | undefined {
     return typeof value === "string" && value ? value : undefined;
 }

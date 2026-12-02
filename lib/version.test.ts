@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { formatBuildTime, isDevBuild, sameBuild, shortSha } from "./version";
+import {
+    formatBuildTime,
+    isDevBuild,
+    sameBuild,
+    shortSha,
+    shouldPromptForUpdate,
+} from "./version";
 
 describe("isDevBuild", () => {
     test("treats a missing or dev sha as a dev build", () => {
@@ -39,6 +45,39 @@ describe("sameBuild", () => {
     test("never reports an update for a dev build", () => {
         expect(sameBuild({ sha: "dev" }, { sha: "2b6f36c1a2b3" })).toBe(true);
         expect(sameBuild({ sha: "2b6f36c1a2b3" }, { sha: "dev" })).toBe(true);
+    });
+});
+
+describe("shouldPromptForUpdate", () => {
+    test("stays quiet when the page already runs the deployed build", () => {
+        expect(
+            shouldPromptForUpdate(
+                { version: "1.0.0", sha: "2b6f36c1a2b3" },
+                "2b6f36c1a2b3",
+            ),
+        ).toBe(false);
+    });
+
+    test("prompts when the page is behind the deploy", () => {
+        expect(
+            shouldPromptForUpdate(
+                { version: "1.0.0", sha: "aaaaaaaaaaaa" },
+                "2b6f36c1a2b3",
+            ),
+        ).toBe(true);
+    });
+
+    test("prompts when the deployed version is unknown", () => {
+        expect(shouldPromptForUpdate(null, "2b6f36c1a2b3")).toBe(true);
+    });
+
+    test("stays quiet for a dev build", () => {
+        expect(
+            shouldPromptForUpdate(
+                { version: "1.0.0", sha: "2b6f36c1a2b3" },
+                "dev",
+            ),
+        ).toBe(false);
     });
 });
 

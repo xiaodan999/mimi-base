@@ -716,8 +716,11 @@ app's own scale, and v4 renames are migrated (`outline-hidden`, `shadow-xs`,
   `VITE_POCKETBASE_URL=same-origin` and the Bun API serves `/app/build`.
 - PWA: `public/sw.js` is hand-written with a build-injected `VERSION`; change
   it only when caching behavior changes. It registers only in production
-  builds (`lib/service-worker.ts`). New workers wait for `SKIP_WAITING`; the
-  app shows "有新版本可用" and reloads only after the user accepts. Navigation
+  builds (`lib/service-worker.ts`). New workers wait for `SKIP_WAITING`; a
+  stale page shows "有新版本可用" and reloads only after the user accepts,
+  while a page already running the deployed build takes the waiting worker
+  silently (navigations are network-first, so a reopen is already current).
+  Navigation
   failures fall back to the cached shell, then an inline offline page. A
   chunk-load error never reloads while `navigator.onLine` is false, and the
   idle tab prefetch is skipped offline.
