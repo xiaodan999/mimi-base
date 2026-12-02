@@ -21,6 +21,7 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
             size,
             asChild = false,
             loading,
+            disabled,
             children,
             ...props
         },
@@ -34,11 +35,15 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
                             children as React.ReactElement<{
                                 className?: string;
                                 children?: React.ReactNode;
+                                disabled?: boolean;
+                                "aria-busy"?: boolean;
                             }>,
                             (
                                 child: React.ReactElement<{
                                     className?: string;
                                     children?: React.ReactNode;
+                                    disabled?: boolean;
+                                    "aria-busy"?: boolean;
                                 }>,
                             ) => {
                                 return React.cloneElement(child, {
@@ -46,6 +51,8 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
                                         buttonVariants({ variant, size }),
                                         className,
                                     ),
+                                    disabled: disabled || loading,
+                                    "aria-busy": loading || undefined,
                                     children: (
                                         <>
                                             {loading && (
@@ -70,9 +77,10 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
         return (
             <button
                 className={cn(buttonVariants({ variant, size, className }))}
-                disabled={loading}
                 ref={ref}
                 {...props}
+                disabled={disabled || loading}
+                aria-busy={loading || undefined}
             >
                 {loading && (
                     <Loader2

@@ -43,6 +43,17 @@ export type Update = {
 
 export const UPDATES: Update[] = [
     {
+        date: "2026-12-02",
+        title: "按钮加载状态修正",
+        summary: "AI 识别小票时按钮会变灰，不会重复点。",
+        highlight:
+            "AI 记账识别小票、保存账目、应用分类和登录时，按钮会变灰并显示加载状态，不会重复提交。",
+        links: [{ label: "去记一笔", to: "/jizhang" }],
+        fixed: [
+            "AI 记账识别小票、保存账目、应用分类和登录时，按钮会变灰并显示加载状态，不会重复提交。",
+        ],
+    },
+    {
         date: "2026-11-25",
         title: "动态间距修正",
         summary: "「去年今天」和下面的动态不再贴在一起。",
