@@ -9,6 +9,7 @@ import type { User } from "./pb-types";
 
 const EMAIL = "test@mimi.local";
 const PASSWORD = "mimi123456";
+const DAY = 24 * 60 * 60 * 1000;
 
 function makeUser(id: string, email = EMAIL): User {
     return { id, email, user_name: id, tou_xiang: "", circle: "" };
@@ -16,7 +17,14 @@ function makeUser(id: string, email = EMAIL): User {
 
 /** A store wired to a fake credential and fake profile reads. */
 function harness(deps: Partial<AuthStoreDeps> = {}) {
-    const credential = { valid: false, id: null as string | null };
+    const clock = { now: 1_700_000_000_000 };
+    const credential = {
+        valid: false,
+        id: null as string | null,
+        expiresAt: 0,
+        renewError: null as unknown,
+        renewGate: null as Promise<void> | null,
+    };
     const listeners = new Set<() => void>();
     const notify = () => {
         for (const listener of listeners) listener();
@@ -30,11 +38,21 @@ function harness(deps: Partial<AuthStoreDeps> = {}) {
             }
             credential.valid = true;
             credential.id = "user-1";
+            credential.expiresAt = clock.now + 5 * DAY;
             notify();
         },
         clear: () => {
             credential.valid = false;
             credential.id = null;
+            notify();
+        },
+        expiresAt: () => credential.expiresAt,
+        renew: async () => {
+            counters.renewals += 1;
+            if (credential.renewGate) await credential.renewGate;
+            if (credential.renewError) throw credential.renewError;
+            credential.expiresAt = clock.now + 5 * DAY;
+            // The SDK saves the token and fires `onChange`.
             notify();
         },
         onChange: (listener) => {
@@ -49,10 +67,12 @@ function harness(deps: Partial<AuthStoreDeps> = {}) {
         profileReads: [] as string[],
         fileTokenCalls: [] as boolean[],
         fileTokenClears: 0,
+        renewals: 0,
     };
 
     const store = createAuthStore({
         client,
+        now: () => clock.now,
         fetchUser: async (id) => {
             counters.profileReads.push(id);
             return makeUser(id);
@@ -69,7 +89,46 @@ function harness(deps: Partial<AuthStoreDeps> = {}) {
         ...deps,
     });
 
-    return { store, client, credential, counters, notify };
+    return { store, client, credential, counters, clock, notify };
+}
+
+/** Captures timers so tests can inspect the delay and fire them by hand. */
+function fakeTimers() {
+    const active: Array<{
+        callback: () => void;
+        delay: number;
+        handle: number;
+    }> = [];
+    let nextHandle = 1;
+    const api = {
+        setInterval: () => nextHandle++,
+        clearInterval: () => {},
+        setTimeout: (callback: () => void, delay: number) => {
+            const handle = nextHandle++;
+            active.push({ callback, delay, handle });
+            return handle;
+        },
+        clearTimeout: (handle: unknown) => {
+            const index = active.findIndex((timer) => timer.handle === handle);
+            if (index >= 0) active.splice(index, 1);
+        },
+    };
+    return {
+        active,
+        api,
+        last: () => active[active.length - 1],
+        /** Fire the most recently scheduled timer and let promises settle. */
+        fire: async () => {
+            const timer = active.pop();
+            timer?.callback();
+            await settle();
+        },
+    };
+}
+
+/** Let the store's async publish/read chain run to completion. */
+async function settle() {
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
 }
 
 describe("createAuthStore", () => {
@@ -195,6 +254,8 @@ describe("createAuthStore", () => {
                 userId: () => null,
                 authenticate: () => new Promise<never>(() => {}),
                 clear: () => {},
+                expiresAt: () => 0,
+                renew: async () => {},
                 onChange: () => () => {},
             },
             loginTimeoutMs: 10,
@@ -295,6 +356,8 @@ describe("createAuthStore", () => {
                 clearInterval: () => {
                     cleared += 1;
                 },
+                setTimeout: () => 0,
+                clearTimeout: () => {},
             },
         });
         h.credential.valid = true;
@@ -320,5 +383,147 @@ describe("createAuthStore", () => {
         await Promise.resolve();
 
         expect(h.counters.profileReads).toEqual([]);
+    });
+
+    test("renews three days before expiry and reschedules for the new token", async () => {
+        const timers = fakeTimers();
+        const h = harness({ timers: timers.api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + 5 * DAY;
+
+        await h.store.hydrate();
+        expect(timers.last()?.delay).toBe(2 * DAY);
+
+        h.clock.now += 2 * DAY;
+        await timers.fire();
+
+        expect(h.counters.renewals).toBe(1);
+        expect(h.store.getSnapshot().status).toBe("authenticated");
+        // The renewed token is 5 days out again, so the next renewal is
+        // another 2 days away (not immediate, not anchored to the old one).
+        expect(timers.last()?.delay).toBe(2 * DAY);
+        h.store.dispose();
+    });
+
+    test("renews immediately on boot when the token is already close", async () => {
+        const timers = fakeTimers();
+        const h = harness({ timers: timers.api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + DAY / 2;
+
+        await h.store.hydrate();
+        expect(timers.last()?.delay).toBe(0);
+
+        await timers.fire();
+        expect(h.counters.renewals).toBe(1);
+        expect(timers.last()?.delay).toBe(2 * DAY);
+        h.store.dispose();
+    });
+
+    test("renewSession is a no-op while the token is fresh", async () => {
+        const h = harness();
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + 4 * DAY;
+        await h.store.hydrate();
+
+        await h.store.renewSession();
+
+        expect(h.counters.renewals).toBe(0);
+        h.store.dispose();
+    });
+
+    test("renewSession renews on resume once the token is due", async () => {
+        const h = harness({ timers: fakeTimers().api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + DAY / 2;
+        await h.store.hydrate();
+
+        await h.store.renewSession();
+
+        expect(h.counters.renewals).toBe(1);
+        h.store.dispose();
+    });
+
+    test("concurrent renewals share one request", async () => {
+        let release = () => {};
+        const h = harness({ timers: fakeTimers().api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + DAY / 2;
+        h.credential.renewGate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        await h.store.hydrate();
+
+        const first = h.store.renewSession();
+        await h.store.renewSession();
+        release();
+        await first;
+        await settle();
+
+        expect(h.counters.renewals).toBe(1);
+        h.store.dispose();
+    });
+
+    test("a transient renewal failure keeps the session and retries later", async () => {
+        const timers = fakeTimers();
+        const h = harness({ timers: timers.api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + DAY / 2;
+        h.credential.renewError = { status: 0 };
+        await h.store.hydrate();
+
+        await timers.fire();
+
+        expect(h.counters.renewals).toBe(1);
+        expect(h.store.getSnapshot().status).toBe("authenticated");
+        expect(timers.last()?.delay).toBe(60 * 60 * 1000);
+        h.store.dispose();
+    });
+
+    test("a rejected credential signs the user out", async () => {
+        const timers = fakeTimers();
+        const h = harness({ timers: timers.api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + DAY / 2;
+        h.credential.renewError = { status: 401 };
+        await h.store.hydrate();
+
+        await timers.fire();
+        await h.store.waitForAuth();
+
+        expect(h.credential.valid).toBe(false);
+        expect(h.store.getSnapshot()).toEqual({
+            status: "anonymous",
+            user: null,
+        });
+        h.store.dispose();
+    });
+
+    test("logout and dispose cancel the scheduled renewal", async () => {
+        const timers = fakeTimers();
+        const h = harness({ timers: timers.api });
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        h.credential.expiresAt = h.clock.now + 5 * DAY;
+        await h.store.hydrate();
+        expect(timers.active).toHaveLength(1);
+
+        await h.store.logout();
+        expect(timers.active).toHaveLength(0);
+
+        h.credential.valid = true;
+        h.credential.id = "user-1";
+        await h.store.hydrate();
+        expect(timers.active).toHaveLength(1);
+
+        h.store.dispose();
+        expect(timers.active).toHaveLength(0);
     });
 });

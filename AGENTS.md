@@ -495,7 +495,11 @@ Bun cache. `install:server` does the same for `server/package.json`. Re-check
   await `auth.waitForAuth()` and branch on `status`; `login()` resolves only
   after the profile is stored. Login/sign-out bump a generation so an older
   profile read cannot overwrite the newer account. Don't paper over auth
-  loading with `router.invalidate()`.
+  loading with `router.invalidate()`. The store also renews the credential in
+  the background: PocketBase issues 5-day user tokens, so it refreshes three
+  days before expiry (and on boot/foreground resume), retries transient
+  failures and clears only on 401/403/404. The renewed token is the same one
+  `/api/*` authenticates with; no server involvement.
 - Post-login targets go through `lib/redirect.ts` (`toLoginTarget`,
   `hrefWithoutDev`). Never build a login URL by hand; it nests on every render.
 - Account switching is logout-based: 个人资料 → 账号 → 退出登录 clears the query

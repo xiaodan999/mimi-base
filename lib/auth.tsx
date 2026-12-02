@@ -4,24 +4,15 @@ import {
     type AuthSnapshot,
     type AuthStore,
     createAuthStore,
+    isCredentialGone,
 } from "./auth-store";
 import { type DevAccount, findDevAccount } from "./dev-accounts";
-import pb, { clearFileToken, ensureFileToken } from "./pb";
+import pb, { clearFileToken, ensureFileToken, jwtExpiry } from "./pb";
 import { toUser, type User, type UserRecord } from "./pb-types";
 
 // `User` is centralized in lib/pb-types.ts; re-export it so consumers keep
 // importing it from `@/lib/auth`.
 export type { User } from "./pb-types";
-
-/**
- * A 401/403/404 means the credential or the account is gone. Anything else
- * (offline, DNS, 5xx, timeout) is transient: signing out here would strand a
- * valid session on the login page until a full reload.
- */
-function isCredentialGone(error: unknown): boolean {
-    const status = (error as { status?: unknown } | null)?.status;
-    return status === 401 || status === 403 || status === 404;
-}
 
 const fetchUserProfile = async (id: string): Promise<User | null> => {
     // `pb.authStore.record` has no expand, so fetch the profile with the
@@ -57,11 +48,27 @@ export const auth: AuthStore = createAuthStore({
         authenticate: (email, password) =>
             pb.collection("users").authWithPassword(email, password),
         clear: () => pb.authStore.clear(),
+        expiresAt: () => jwtExpiry(pb.authStore.token),
+        // The SDK saves the returned token and fires `onChange`, so the store
+        // re-reads the profile through its normal path.
+        renew: async () => {
+            await pb.collection("users").authRefresh();
+        },
         onChange: (listener) => pb.authStore.onChange(listener),
     },
     fetchUser: fetchUserProfile,
     fileTokens: { ensure: ensureFileToken, clear: clearFileToken },
 });
+
+// A PWA resumed from the background often skips a full reload, so the timer
+// that should have renewed the token never fired. Check on foreground.
+if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            void auth.renewSession();
+        }
+    });
+}
 
 export type AuthState = AuthSnapshot & {
     isAuthenticated: boolean;

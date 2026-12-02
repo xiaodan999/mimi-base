@@ -27,6 +27,10 @@ export type AuthClient = {
     userId(): string | null;
     authenticate(email: string, password: string): Promise<unknown>;
     clear(): void;
+    /** Epoch ms when the stored credential expires; 0 when unknown. */
+    expiresAt(): number;
+    /** Trades the stored credential for a fresh one; throws on failure. */
+    renew(): Promise<void>;
     /** Calls `listener` whenever the stored credential changes. */
     onChange(listener: () => void): () => void;
 };
@@ -43,9 +47,18 @@ export type AuthStoreDeps = {
     /** Bounds one whole login attempt (token + profile), not one request. */
     loginTimeoutMs?: number;
     fileTokenRefreshMs?: number;
+    /** Renew the session token once this much lifetime is left. */
+    sessionRefreshBeforeMs?: number;
+    /** Minimum spacing between renewals (clock skew must not loop). */
+    sessionRefreshMinIntervalMs?: number;
+    /** Spacing before retrying a renewal that failed transiently. */
+    sessionRefreshRetryMs?: number;
+    now?: () => number;
     timers?: {
         setInterval(callback: () => void, ms: number): unknown;
         clearInterval(handle: unknown): void;
+        setTimeout(callback: () => void, ms: number): unknown;
+        clearTimeout(handle: unknown): void;
     };
 };
 
@@ -70,12 +83,27 @@ export type AuthStore = {
     logout(): Promise<void>;
     /** Re-reads the profile, e.g. after changing the nickname or avatar. */
     refresh(): void;
-    /** Test teardown: stops the token heartbeat and the credential listener. */
+    /**
+     * Renews the credential when it is close to expiring. Safe to call on
+     * resume/pageshow: a no-op while the token is still fresh.
+     */
+    renewSession(): Promise<void>;
+    /** Test teardown: stops the timers and the credential listener. */
     dispose(): void;
 };
 
 const DEFAULT_LOGIN_TIMEOUT_MS = 12_000;
 const FILE_TOKEN_REFRESH_MS = 120_000;
+// PocketBase's users collection issues 5-day tokens by default. Renew with 3
+// days left: an open app renews every 2 days, and a boot any time from day 2
+// to day 5 still has a valid token to trade in.
+const SESSION_REFRESH_BEFORE_MS = 3 * 24 * 60 * 60 * 1000;
+// A clock ahead of the server makes a fresh token look short-lived; keeping
+// renewals apart stops that from turning into a request loop.
+const SESSION_REFRESH_MIN_INTERVAL_MS = 60 * 60 * 1000;
+const SESSION_REFRESH_RETRY_MS = 60 * 60 * 1000;
+// `setTimeout` clamps anything larger (and fires immediately).
+const MAX_TIMEOUT_MS = 2_147_000_000;
 const LOGIN_TIMEOUT_MESSAGE = "登录超时，请重试";
 const PROFILE_FAILED_MESSAGE = "登录成功，但读取个人资料失败，请重试";
 
@@ -84,7 +112,20 @@ const defaultTimers = {
         setInterval(callback, ms),
     clearInterval: (handle: unknown) =>
         clearInterval(handle as ReturnType<typeof setInterval>),
+    setTimeout: (callback: () => void, ms: number) => setTimeout(callback, ms),
+    clearTimeout: (handle: unknown) =>
+        clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
+
+/**
+ * A 401/403/404 means the credential or the account is gone. Anything else
+ * (offline, DNS, 5xx, timeout) is transient: signing out here would strand a
+ * valid session on the login page until a full reload.
+ */
+export function isCredentialGone(error: unknown): boolean {
+    const status = (error as { status?: unknown } | null)?.status;
+    return status === 401 || status === 403 || status === 404;
+}
 
 /** Reject with `message` if `run` takes longer than `ms`. */
 function withTimeout<T>(
@@ -114,6 +155,10 @@ export function createAuthStore(deps: AuthStoreDeps): AuthStore {
         fileTokens,
         loginTimeoutMs = DEFAULT_LOGIN_TIMEOUT_MS,
         fileTokenRefreshMs = FILE_TOKEN_REFRESH_MS,
+        sessionRefreshBeforeMs = SESSION_REFRESH_BEFORE_MS,
+        sessionRefreshMinIntervalMs = SESSION_REFRESH_MIN_INTERVAL_MS,
+        sessionRefreshRetryMs = SESSION_REFRESH_RETRY_MS,
+        now: nowMs = Date.now,
         timers = defaultTimers,
     } = deps;
 
@@ -127,6 +172,11 @@ export function createAuthStore(deps: AuthStoreDeps): AuthStore {
     let pending: Promise<AuthSnapshot> | null = null;
     let loadId = 0;
     let heartbeat: unknown = null;
+    let sessionTimer: unknown = null;
+    let sessionRenewing = false;
+    // Earliest wall-clock time for the next renewal. Set after a success (so
+    // clock skew cannot loop) and after a transient failure (retry spacing).
+    let renewNotBefore = 0;
 
     const syncHeartbeat = () => {
         const signedIn = snapshot.status === "authenticated";
@@ -142,12 +192,81 @@ export function createAuthStore(deps: AuthStoreDeps): AuthStore {
         }
     };
 
+    const clearSessionTimer = () => {
+        if (sessionTimer !== null) {
+            timers.clearTimeout(sessionTimer);
+            sessionTimer = null;
+        }
+    };
+
+    /** Renew now; guarded so a timer + resume cannot refresh twice. */
+    const renewNow = async (): Promise<void> => {
+        if (
+            sessionRenewing ||
+            snapshot.status !== "authenticated" ||
+            !client.isValid()
+        ) {
+            return;
+        }
+        sessionRenewing = true;
+        const startedAt = generation;
+        try {
+            await client.renew();
+            // The new token was saved by the SDK, which also notifies the
+            // credential listener (so the profile is re-read). Keep the brake
+            // even when the account changed under us: it only ever delays
+            // the next renewal.
+            renewNotBefore = nowMs() + sessionRefreshMinIntervalMs;
+        } catch (error) {
+            // A 401 from a refresh that started before an account switch
+            // must not sign the new account out.
+            if (startedAt !== generation) return;
+            if (isCredentialGone(error)) {
+                // Expired or revoked: settle anonymous so the guard sends
+                // the user back to the login form.
+                client.clear();
+                return;
+            }
+            // Offline or PocketBase down: keep the session, retry later.
+            renewNotBefore = nowMs() + sessionRefreshRetryMs;
+        } finally {
+            sessionRenewing = false;
+            // A failed token read (0) or a still-fresh token schedules
+            // nothing; otherwise this picks up the new expiry.
+            syncSessionRefresh();
+        }
+    };
+
+    /**
+     * Schedules the next renewal three days before the token expires (or
+     * later, when a recent attempt left a retry/brake time). Called on every
+     * publish and after a renewal attempt settles.
+     */
+    const syncSessionRefresh = () => {
+        clearSessionTimer();
+        if (snapshot.status !== "authenticated") return;
+        const expiresAt = client.expiresAt();
+        if (!expiresAt) return;
+        const now = nowMs();
+        const delay =
+            Math.max(expiresAt - sessionRefreshBeforeMs, renewNotBefore, now) -
+            now;
+        sessionTimer = timers.setTimeout(
+            () => {
+                sessionTimer = null;
+                void renewNow();
+            },
+            Math.min(Math.max(delay, 0), MAX_TIMEOUT_MS),
+        );
+    };
+
     const publish = (next: AuthSnapshot) => {
         if (next.status === snapshot.status && next.user === snapshot.user) {
             return;
         }
         snapshot = next;
         syncHeartbeat();
+        syncSessionRefresh();
         for (const listener of listeners) listener();
     };
 
@@ -267,12 +386,26 @@ export function createAuthStore(deps: AuthStoreDeps): AuthStore {
         refresh: () => {
             void read();
         },
+        renewSession: async () => {
+            if (
+                snapshot.status !== "authenticated" ||
+                sessionRenewing ||
+                nowMs() < renewNotBefore
+            ) {
+                return;
+            }
+            const expiresAt = client.expiresAt();
+            if (!expiresAt) return;
+            if (expiresAt - nowMs() > sessionRefreshBeforeMs) return;
+            await renewNow();
+        },
         dispose: () => {
             unsubscribe();
             if (heartbeat !== null) {
                 timers.clearInterval(heartbeat);
                 heartbeat = null;
             }
+            clearSessionTimer();
             listeners.clear();
         },
     };

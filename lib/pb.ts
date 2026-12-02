@@ -20,7 +20,8 @@ let pendingFileToken: Promise<string> | null = null;
 let fileTokenRequest = 0;
 let fileTokenUser = "";
 
-function jwtExpiry(token: string): number {
+/** Epoch ms from a JWT's `exp`, or 0 when it cannot be read. */
+export function jwtExpiry(token: string): number {
     try {
         const payload = token.split(".")[1] ?? "";
         const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
