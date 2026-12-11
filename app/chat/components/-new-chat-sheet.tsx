@@ -207,12 +207,12 @@ export function NewChatSheet({
                                                 "自定义场景"}
                                         </p>
                                     </button>
-                                    {!persona.builtin && (
-                                        <div className="absolute -top-1 -right-1 flex gap-0.5 rounded-lg border border-border bg-background p-0.5 shadow-xs">
+                                    {active && !persona.builtin && (
+                                        <div className="mt-1.5 flex justify-end gap-0.5 border-t border-border/60 pt-1">
                                             <button
                                                 type="button"
                                                 aria-label={`编辑${persona.name}`}
-                                                className="grid size-5 place-items-center rounded text-muted-foreground active:bg-accent"
+                                                className="grid size-6 place-items-center rounded-md text-muted-foreground active:bg-accent"
                                                 onClick={() =>
                                                     setForm({
                                                         id: persona.id,
@@ -224,17 +224,17 @@ export function NewChatSheet({
                                                     })
                                                 }
                                             >
-                                                <Pencil className="size-3" />
+                                                <Pencil className="size-3.5" />
                                             </button>
                                             <button
                                                 type="button"
                                                 aria-label={`删除${persona.name}`}
-                                                className="grid size-5 place-items-center rounded text-destructive active:bg-accent"
+                                                className="grid size-6 place-items-center rounded-md text-destructive active:bg-accent"
                                                 onClick={() =>
                                                     setDeleteTarget(persona)
                                                 }
                                             >
-                                                <Trash2 className="size-3" />
+                                                <Trash2 className="size-3.5" />
                                             </button>
                                         </div>
                                     )}
