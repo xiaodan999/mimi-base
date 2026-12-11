@@ -74,14 +74,16 @@ async function fetchLikedPostIds(
         params[key] = postId;
         return `post_id = {:${key}}`;
     });
+    // Values only ever enter through `params`; the literal carries generated
+    // placeholder names so `pb.filter` never sees interpolated input.
+    const filter = ["user_id = {:userId} && (", clauses.join(" || "), ")"].join(
+        "",
+    );
 
     const likes = await pb
         .collection("post_likes")
         .getFullList<PostLikeRecord>({
-            filter: pb.filter(
-                `user_id = {:userId} && (${clauses.join(" || ")})`,
-                params,
-            ),
+            filter: pb.filter(filter, params),
             signal,
         });
     return new Set(likes.map((like) => like.post_id));
