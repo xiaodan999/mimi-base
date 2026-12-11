@@ -169,9 +169,9 @@ AI_API_URL=http://127.0.0.1:4000/v1
 ```
 
 服务商由 `AI_PROVIDER` 选择（`server/ai/providers.ts` 里内置 `opencode` 和
-`deepseek`，一个部署只激活一个）。`AI_MODEL` 是站点默认模型：记账、文案、
+`deepseek`，一个部署只激活一个）。`AI_DEFAULT_MODEL` 是站点默认模型：记账、文案、
 周报等不传 `model` 的调用和新聊天都用它；留空则用该服务商表里的第一个。
-换服务商改 `AI_PROVIDER` + `AI_MODEL` 即可。`AI_CHAT_MODELS` 收窄
+换服务商改 `AI_PROVIDER` + `AI_DEFAULT_MODEL` 即可。`AI_CHAT_MODELS` 收窄
 `/chat` 的列表，留空就是整张表；`AI_API_URL` 覆盖上游地址（本地模拟器
 就用它）。模型在 API 和数据库里是 `provider/model`，例如
 `opencode/deepseek-v4.1-flash`、`deepseek/deepseek-flash`，所以两家同名的

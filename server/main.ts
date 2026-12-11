@@ -21,7 +21,7 @@ await sandbox.ensure();
 
 const aiPolicy = resolveAiPolicy({
     provider: config.ai.provider,
-    model: config.ai.model,
+    defaultModel: config.ai.defaultModel,
     chatModels: config.ai.chatModels,
 });
 const aiLog = logger.child("ai");

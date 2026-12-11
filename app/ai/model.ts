@@ -1,7 +1,7 @@
 /**
  * The deployment's default AI model.
  *
- * Feature calls omit `model`; the relay injects the server's `AI_MODEL`. The
+ * Feature calls omit `model`; the relay injects the server's `AI_DEFAULT_MODEL`. The
  * browser still needs the resolved id to stamp cache envelopes and price local
  * usage, so every successful completion reports it back in `X-AI-Model` and
  * the id is persisted. On boot we also ask `GET /api/ai/models` once, which

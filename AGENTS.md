@@ -525,10 +525,10 @@ Bun cache. `install:server` does the same for `server/package.json`. Re-check
   active provider; unknown ids get 400, text-only models lose `tools`,
   non-vision models reject images, and `reasoning_effort` is checked against
   `thinkingLevels`. A request that omits `model` (every feature call) gets the
-  site default `AI_MODEL` (provider-local or qualified; empty = the provider's
+  site default `AI_DEFAULT_MODEL` (provider-local or qualified; empty = the provider's
   first model), always appended to the list; a successful response carries it
   back in `X-AI-Model` so the browser can stamp its cache. Keys and quotas
-  (`AI_API_KEY`, `AI_PROVIDER`, `AI_API_URL`, `AI_MODEL`, `AI_CHAT_MODELS`,
+  (`AI_API_KEY`, `AI_PROVIDER`, `AI_API_URL`, `AI_DEFAULT_MODEL`, `AI_CHAT_MODELS`,
   `AI_DAILY_REQUESTS_PER_USER`) come from `.env.app`
   (dev: `.env`) and never reach the browser, PocketBase or logs.
   `AI_API_URL` is an optional OpenAI-compatible base override for the active

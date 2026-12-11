@@ -9,7 +9,7 @@
  *
  * One endpoint serves feature calls and `/chat` alike. A request may name a
  * model (must be on the server allowlist and is capability-checked); when it
- * omits one, the relay injects the site default (`AI_MODEL`), so callers never
+ * omits one, the relay injects the site default (`AI_DEFAULT_MODEL`), so callers never
  * have to know the deployment's model.
  *
  * This module is transport-only: auth, body caps and CORS live in

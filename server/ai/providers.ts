@@ -9,7 +9,7 @@
  *
  * Adding a provider or a model is a code change here, reviewed with the
  * deploy. A custom OpenAI-compatible endpoint still works through `AI_API_URL`
- * plus an `AI_MODEL` id the table does not know (conservative flags).
+ * plus an `AI_DEFAULT_MODEL` id the table does not know (conservative flags).
  */
 
 import type { ChatModelInfo } from "../../lib/contracts/chat-models";
@@ -37,8 +37,8 @@ export type AiProvider = {
 export type AiPolicyConfig = {
     /** `AI_PROVIDER`; unknown values warn and fall back to `opencode`. */
     provider?: string;
-    /** `AI_MODEL`; provider-local or `provider/model`. Empty = first model. */
-    model?: string;
+    /** `AI_DEFAULT_MODEL`; provider-local or `provider/model`. Empty = first. */
+    defaultModel?: string;
     /** `AI_CHAT_MODELS`; extra entries, empty = the provider's full catalog. */
     chatModels?: string;
 };
@@ -180,7 +180,7 @@ function fits(id: string): boolean {
     return id.length <= MAX_MODEL_ID_CHARS;
 }
 
-/** Resolve `AI_PROVIDER` + `AI_MODEL` + `AI_CHAT_MODELS` into one policy. */
+/** Resolve `AI_PROVIDER` + `AI_DEFAULT_MODEL` + `AI_CHAT_MODELS` into a policy. */
 export function resolveAiPolicy(input: AiPolicyConfig = {}): AiPolicy {
     const warnings: string[] = [];
 
@@ -194,9 +194,9 @@ export function resolveAiPolicy(input: AiPolicyConfig = {}): AiPolicy {
     }
 
     const defaultLocal = parseModelRef(
-        input.model,
+        input.defaultModel,
         provider,
-        "AI_MODEL",
+        "AI_DEFAULT_MODEL",
         warnings,
     );
 
@@ -252,12 +252,12 @@ export function resolveAiPolicy(input: AiPolicyConfig = {}): AiPolicy {
         defaultLocal === "" ? "" : qualifiedModelId(provider.id, defaultLocal);
     if (preferred !== "" && !fits(preferred)) {
         warnings.push(
-            `AI_MODEL "${preferred}" exceeds ${MAX_MODEL_ID_CHARS} characters; using the first model`,
+            `AI_DEFAULT_MODEL "${preferred}" exceeds ${MAX_MODEL_ID_CHARS} characters; using the first model`,
         );
     } else if (preferred !== "" && !models.some((m) => m.id === preferred)) {
         if (!known(defaultLocal)) {
             warnings.push(
-                `AI_MODEL: "${defaultLocal}" is not defined for provider "${provider.id}"; using conservative capabilities`,
+                `AI_DEFAULT_MODEL: "${defaultLocal}" is not defined for provider "${provider.id}"; using conservative capabilities`,
             );
         }
         models.push(
