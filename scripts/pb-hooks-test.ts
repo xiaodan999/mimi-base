@@ -600,6 +600,68 @@ async function runAssertions(a: PocketBase, b: PocketBase): Promise<void> {
     });
 }
 
+type CollectionShape = {
+    name: string;
+    listRule: string;
+    viewRule: string;
+    fields: { name: string; type: string; protected?: boolean }[];
+};
+
+/**
+ * The schema security contract from AGENTS.md: every data collection is
+ * readable only by signed-in accounts, and every file field is protected
+ * (an unauthenticated `/api/files/...` request 404s).
+ */
+async function assertSchemaPolicy(baseUrl: string): Promise<void> {
+    const admin = newClient(baseUrl);
+    await admin
+        .collection("_superusers")
+        .authWithPassword(SUPERUSER.email, SUPERUSER.password);
+    const collections = (await admin.collections.getFullList({
+        perPage: 200,
+    })) as unknown as CollectionShape[];
+
+    await test("schema: every data collection requires auth", async () => {
+        const data = collections.filter(
+            (collection) => !collection.name.startsWith("_"),
+        );
+        assert.ok(
+            data.length >= 15,
+            `expected the product collections, got ${data.length}`,
+        );
+        for (const collection of data) {
+            assert.match(
+                collection.listRule ?? "",
+                /@request\.auth\.id/,
+                `${collection.name} listRule`,
+            );
+            assert.match(
+                collection.viewRule ?? "",
+                /@request\.auth\.id/,
+                `${collection.name} viewRule`,
+            );
+        }
+    });
+
+    await test("schema: file fields are protected", async () => {
+        const files = collections.flatMap((collection) =>
+            (collection.fields ?? [])
+                .filter((field) => field.type === "file")
+                .map((field) => ({
+                    name: `${collection.name}.${field.name}`,
+                    protected: field.protected,
+                })),
+        );
+        assert.ok(files.length > 0, "expected file fields");
+        assert.deepEqual(
+            files
+                .filter((field) => field.protected !== true)
+                .map((field) => field.name),
+            [],
+        );
+    });
+}
+
 async function main(): Promise<number> {
     const bin = await ensureBinary();
     const dataDir = await mkdtemp(path.join(tmpdir(), "mimi-pb-hooks-"));
@@ -613,6 +675,7 @@ async function main(): Promise<number> {
         );
 
         const { a, b } = await ensureAccounts(server.baseUrl);
+        await assertSchemaPolicy(server.baseUrl);
         await runAssertions(a, b);
     } finally {
         if (server) await stopProcess(server.proc);

@@ -48,11 +48,19 @@ jobs:
             - name: Format check
               run: bun run format:check
 
+            - name: Commit message
+              run: bun run check:commits
+
             - name: Unit tests with coverage
               run: bun run test:coverage
 
             - name: Build
               run: bun run build
+
+            # The router plugin owns this file. A diff means someone edited it
+            # by hand or the build is not reproducible.
+            - name: Route tree is generated
+              run: git diff --exit-code -- app/routeTree.gen.ts
 
     # Runs against the real pinned PocketBase binary with this checkout's
     # migrations and JSVM hooks. Independent of `checks` so the two run in

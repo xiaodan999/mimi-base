@@ -1,0 +1,5 @@
+#!/bin/sh
+# Conventional, short commit messages. Enable hooks with: bun run setup:hooks
+if command -v bun >/dev/null 2>&1; then
+    exec bun scripts/check-commits.ts --file "$1"
+fi
