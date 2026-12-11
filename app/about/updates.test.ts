@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 
 import { UPDATES } from "./updates";
-
-const changelog = readFileSync(
-    path.join(import.meta.dir, "../../CHANGELOG.md"),
-    "utf8",
-);
 
 /** `2026-02-31` matches the pattern but is not a real calendar day. */
 function isRealDate(value: string): boolean {
@@ -92,17 +85,6 @@ describe("UPDATES", () => {
                 expect(link.to.startsWith("/")).toBe(true);
                 expect(link.to.startsWith("//")).toBe(false);
             }
-        }
-    });
-
-    test("gives every in-app date a CHANGELOG section", () => {
-        const dated = new Set(
-            [...changelog.matchAll(/^## (\d{4}-\d{2}-\d{2})$/gm)].map(
-                (match) => match[1],
-            ),
-        );
-        for (const entry of UPDATES) {
-            expect(dated.has(entry.date)).toBe(true);
         }
     });
 });

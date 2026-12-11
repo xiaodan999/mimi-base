@@ -155,17 +155,8 @@ MIMI_DEV_LOWMEM=1
 `dev:all` 的峰值内存会从约 1.9GB 降到约 1.5GB，代价是首次打开页面慢
 一成左右（想自己定线程数就设 `RAYON_NUM_THREADS`，它优先）。
 
-服务商由 `AI_PROVIDER` 选择（`server/ai/providers.ts` 里内置 `opencode` 和
-`deepseek`，一个部署只激活一个）。服务商表同时决定上游地址、默认模型和
-`/chat` 的可选列表；`AI_DEFAULT_MODEL` 可以另选默认模型（必须是表里的 id，
-留空用表里第一个），换服务商改 `AI_PROVIDER` + `AI_DEFAULT_MODEL` 即可。
-模型在 API 和数据库里是 `provider/model`，例如
-`opencode/deepseek-v4.1-flash`、`deepseek/deepseek-flash`，所以两家同名的
-模型不会混淆。
-
-不想花 AI 额度时，起本地模拟器 `bunx emulate --service ai`，然后在 `.env` 里设
-`AI_PROVIDER=emulate`、`AI_API_KEY=test`。`emulate` 只在 `MIMI_DEV=1` 时可选，
-`dev:all` / `dev:backend` 已经开启，生产环境选不到它。
+AI 的配置（服务商、默认模型、本地模拟器）都写在 `.env.example` 的注释里；
+生产环境变量见 `docker/README.md`。
 
 分开启动时，`bun run dev:frontend` 默认代理到 8090（PocketBase）和 9001（API）；
 后端换了端口就加 `PB_PORT=8091 API_PORT=9002 bun run dev:frontend`。
@@ -248,73 +239,22 @@ https://bun.sh 按提示安装。
 - 修改账号密码等正式环境的事情，请先看 `docker/README.md`。
 - 更详细的开发约定（英文）在 `AGENTS.md` 里。
 
-## 十一、线上部署（容器 + Vercel，可选）
+## 十一、线上部署（可选）
 
-线上的页面可以同时存在两份——同一份代码、同一个数据库，互不影响：
+可以同时存在两份页面——同一份代码、同一个数据库：
 
-- **Vercel**：推送后由 Vercel 自己打包部署（`vercel.json` 里配了
-  `framework: vite` / `buildCommand: bun run build` / `outputDirectory: build`）。
-- **自托管**：GitHub Actions 构建 `mimi-base-app`（Bun API + SPA + QuickJS）
-  和 `mimi-base-pb`（PocketBase + 迁移/钩子），推到腾讯云容器镜像服务香港
-  （`hkccr.ccs.tencentyun.com`，私有仓库，宿主机先 `docker login` 一次）；宿主机上已有的
-  Caddy 把 `/api/*` 和页面转发到 `mimi-app`，把 `/db/*` 转发到 `mimi-pb`。
-  Watchtower 负责更新这两个容器，`pb_data` 直接 bind mount 到
-  `pocketbase/pb_data`。完整的服务器步骤见 `docker/README.md`。
+- **Vercel**：推送后由 Vercel 打包部署（配置在 `vercel.json`）。
+- **自托管**：GitHub Actions 构建 `mimi-base-app` 和 `mimi-base-pb` 两个容器，
+  Caddy 转发 `/api/*`、`/db/*` 和页面，Watchtower 自动更新。
 
-**Vercel 必须设置环境变量**：自托管构建用 `same-origin`，而 Vercel 页面
-和数据库不在同一个域名，所以在 Vercel 项目的 Environment Variables 里必须
-把 `VITE_POCKETBASE_URL` 写成绝对地址：
+Vercel 必须在项目环境变量里把 `VITE_POCKETBASE_URL` 写成 PocketBase 的绝对
+地址，例如 `https://pb.example.com`；不能填 `same-origin` 或 `127.0.0.1`，
+否则页面会连到自己的域名或手机自己的 localhost。跨域本身没问题，PocketBase
+已允许 CORS。
 
-```
-VITE_POCKETBASE_URL=https://pb.example.com
-```
+两个域名各自的 Service Worker 缓存和 `localStorage` 是分开的（主题、AI
+通知/预算、AI 结果缓存不共享）。日常固定用一个入口即可。
 
-`lib/env.ts` 会自动把 PocketBase 挂到 `/db` 下（`https://pb.example.com/db`
-也接受）。不能填 `same-origin` 或 `127.0.0.1`：它们本身是合法值，但会让
-Vercel 页面连到自己的域名或手机自己的 localhost，找不到 PocketBase；只有
-缺失或格式错误时才会在页面加载时抛错（跨域本身没问题，PocketBase 的 API
-已允许 CORS）。
-
-**AI 由站点统一提供**：服务器在 `.env.app` 里配置 `AI_API_KEY`（开发时放
-`.env`），浏览器只带登录令牌访问 `/api/ai` 中转，不需要也不能填自己的 Key。
-反向代理必须把 `/api/*` 转发到 `mimi-app:9001` 并关闭响应缓冲（Caddy
-`flush_interval -1`），否则流式输出会退化成一次性返回。
-
-**聊天**：底部的「聊天」标签是通用 AI 对话。可选模型由服务端的服务商目录
-决定（`server/ai/providers.ts`），客户端传其它模型 id
-会被拒绝；聊天记录保存在 PocketBase 的 `chat_*` 集合里，只有本人能读写。
-AI 的 `sandbox_*` 工具在服务器的 QuickJS 沙箱里运行 JavaScript（标准库，
-没有 Node/npm），不读写宿主机文件、不直接联网；`sandbox.fetch` /
-`sandbox.download` 由 API 侧按 `read_url` 的规则代取公网内容，访问不到本站
-内网、PocketBase 或本站文件/密钥。缺少城市、位置或偏好时，AI 会用
-`ask_user` 直接向你提问；定位按网络 IP 估计城市，并在面板里让你确认，
-不请求浏览器定位权限，也没有坐标。
-
-**两个 origin 的后果（已知并接受）**：Vercel 页面和自托管 PocketBase 页面
-是两个不同的域名，浏览器把它们的 Service Worker 缓存、`localStorage`
-分开存放。因此：
-
-- `mimi:ai:v1`（AI 通知 / 本机预算）、`mimi-theme`（深浅色）、AI 结果缓存
-  `mimi:ai-cache:v1:*` 都是各自独立的；
-- AI Key 由服务器统一持有，两边都不需要再填；但 AI 结果缓存仍各自独立；
-- 手机上看哪个域名、就用哪一套本地数据。想省事就固定只用一个入口
-  （推荐把 Vercel 当作备用，日常用自托管的那个域名）。
-
-更新：推送到 `master` 后，`ci` 通过 → `images` 构建并推送两个镜像 →
-`deploy` 调用 Watchtower 更新 `mimi-app` / `mimi-pb`，并校验
-`/version.json` 的 sha。只有相关路径变化时才重建对应镜像，所以改前端不会
-重启 PocketBase。
-
-- 回滚：`MIMI_TAG=<旧 sha> docker compose up -d`；恢复时去掉 `MIMI_TAG`
-  再 `docker compose up -d`。
-- 迁移必须只做增量：两个镜像都会自动更新，应用要能容忍旧 schema 几秒钟。
-  需要删字段时分成两次发布（先加新字段，再删旧字段）。
-- 反向代理：`/api/*` → `mimi-app:9001`（`flush_interval -1`），`/db/*`
-  去掉前缀 → `mimi-pb:8090`（同样保留 `flush_interval -1`），其余路径 →
-  `mimi-app:9001`；`/db/_/` 仍是管理面板。
-- 缓存：`/assets/*` 长缓存，`/`、`/index.html`、`/sw.js`、`/manifest.json`
-  不缓存；`/version.json` 供部署后校验新版本是否已生效。
-- 备份：PocketBase 的定时备份写到 `pb_data/backups/`，再定期拷到别处；
-  不再有 `/db/sync` 的部署前快照。
-
-部署、Caddy、Watchtower、备份和回滚的完整步骤只在 `docker/README.md` 维护。
+迁移必须只做增量：两个容器都会自动更新，应用要能容忍旧 schema 几秒钟；删
+字段或改名分成两次发布。Caddy、Watchtower、备份、回滚和环境变量的完整步骤
+只在 `docker/README.md` 维护。

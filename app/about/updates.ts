@@ -5,7 +5,8 @@
  * Entries are compiled into the bundle, so whatever is listed here is exactly
  * what the running build includes. Keep the bullets user-facing (Chinese,
  * no file paths); `date` is also the "seen" marker on the profile page.
- * Pair every entry with a `CHANGELOG.md` bullet (see AGENTS.md → Update log).
+ * Shape is enforced by `updates.test.ts`; this is product data, not a
+ * developer changelog.
  */
 /** In-app destinations an update entry can link to. */
 export type UpdatePath =

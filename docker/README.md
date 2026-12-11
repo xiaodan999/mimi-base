@@ -200,18 +200,11 @@ curl -fsS http://mimi-pb:8090/api/health`）。
 
 ## 五、环境变量
 
-`mimi-app` 的 `.env.app`（完整示例见 `docker/.env.app.example`）：
+完整变量、默认值和逐项说明见 `docker/.env.app.example`；复制成部署根目录的
+`.env.app` 并 `chmod 600`。两个容易错的点：
 
-| 变量                                     | 说明                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| `PB_URL`                                 | `http://mimi-pb:8090`（不能带 `/db`）                               |
-| `PORT`                                   | 容器内监听端口，默认 9001                                           |
-| `AI_API_KEY`                             | 站点 AI key；空则 AI 返回 503                                       |
-| `AI_PROVIDER`                            | 服务商表：`opencode`（默认）/ `deepseek`；`emulate` 仅 `MIMI_DEV=1` |
-| `AI_DEFAULT_MODEL`                       | 站点默认模型；留空用表里第一个                                      |
-| `AI_DAILY_REQUESTS_PER_USER`             | 每用户每日 AI 请求上限，`0` 不限                                    |
-| `GITHUB_TOKEN` / `GITHUB_REPO`           | 反馈 → GitHub issue                                                 |
-| `SUPERUSER_EMAIL` / `SUPERUSER_PASSWORD` | 功能建议状态写回；也是 dashboard 账号                               |
-| `FFMPEG_PATH`                            | 可选，默认 PATH 里的 ffmpeg                                         |
+- `PB_URL` 写 `http://mimi-pb:8090`，不要带 `/db`。
+- `GITHUB_*` 留空时文字反馈仍会保存（界面显示待同步），不会丢数据；
+  `SUPERUSER_*` 同时用于功能建议状态写回和 dashboard 登录。
 
 `mimi-pb` 不需要密钥：`pb_data` 里的数据、超级用户和设置都随目录走。
