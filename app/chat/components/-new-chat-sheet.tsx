@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
+    EMPTY_PERSONA_DRAFT,
+    type PersonaDraft,
+    PersonaEditorDialog,
+} from "@/app/chat/components/-persona-editor";
+import {
     BUILTIN_PERSONAS,
     DEFAULT_PERSONA_ID,
     resolvePersona,
@@ -10,7 +15,6 @@ import {
 import type { ChatModel, ChatPersona } from "@/app/chat/types";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
     Sheet,
     SheetContent,
@@ -18,24 +22,8 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { toastPromise } from "@/lib/toast-promise";
 import { cn } from "@/lib/utils";
-
-type PersonaForm = {
-    id?: string;
-    name: string;
-    icon: string;
-    description: string;
-    prompt: string;
-};
-
-const EMPTY_FORM: PersonaForm = {
-    name: "",
-    icon: "💬",
-    description: "",
-    prompt: "",
-};
 
 export type NewChatSheetProps = {
     open: boolean;
@@ -84,7 +72,7 @@ export function NewChatSheet({
 }: NewChatSheetProps) {
     const [personaId, setPersonaId] = useState(DEFAULT_PERSONA_ID);
     const [modelId, setModelId] = useState(defaultModel);
-    const [form, setForm] = useState<PersonaForm | null>(null);
+    const [editor, setEditor] = useState<PersonaDraft | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<ChatPersona | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -92,17 +80,25 @@ export function NewChatSheet({
         if (!open) return;
         setPersonaId(DEFAULT_PERSONA_ID);
         setModelId(defaultModel || models[0]?.id || "");
-        setForm(null);
+        setEditor(null);
         setDeleteTarget(null);
     }, [open, defaultModel, models]);
 
     const allPersonas = [...BUILTIN_PERSONAS, ...personas];
     const selected = resolvePersona(personaId, personas);
 
+    const selectPersona = (id: string) => {
+        setPersonaId(id);
+        // The editor is a modal, so this is a guard rather than the main
+        // path: leaving any open draft behind when the selection changes
+        // would make the next edit start from someone else's card.
+        setEditor(null);
+    };
+
     const savePersona = async () => {
-        if (!form) return;
-        const name = form.name.trim();
-        const prompt = form.prompt.trim();
+        if (!editor) return;
+        const name = editor.name.trim();
+        const prompt = editor.prompt.trim();
         if (name === "" || prompt === "") {
             toast.error("场景名称和设定都要填");
             return;
@@ -111,12 +107,12 @@ export function NewChatSheet({
         try {
             const input = {
                 name,
-                icon: form.icon.trim() || "💬",
-                description: form.description.trim(),
+                icon: editor.icon.trim() || "💬",
+                description: editor.description.trim(),
                 prompt,
             };
-            if (form.id) {
-                await toastPromise(onUpdatePersona(form.id, input), {
+            if (editor.id) {
+                await toastPromise(onUpdatePersona(editor.id, input), {
                     loading: "保存中…",
                     success: "场景已更新",
                     error: "保存失败",
@@ -129,7 +125,7 @@ export function NewChatSheet({
                 });
                 setPersonaId(created.id);
             }
-            setForm(null);
+            setEditor(null);
         } catch {
             // toast already shown
         } finally {
@@ -187,7 +183,9 @@ export function NewChatSheet({
                                 >
                                     <button
                                         type="button"
-                                        onClick={() => setPersonaId(persona.id)}
+                                        onClick={() =>
+                                            selectPersona(persona.id)
+                                        }
                                         className="w-full text-left"
                                         aria-pressed={active}
                                     >
@@ -208,13 +206,13 @@ export function NewChatSheet({
                                         </p>
                                     </button>
                                     {active && !persona.builtin && (
-                                        <div className="mt-1.5 flex justify-end gap-0.5 border-t border-border/60 pt-1">
+                                        <div className="mt-2 flex gap-1 border-t border-border/60 pt-1.5">
                                             <button
                                                 type="button"
-                                                aria-label={`编辑${persona.name}`}
-                                                className="grid size-6 place-items-center rounded-md text-muted-foreground active:bg-accent"
+                                                aria-label={`编辑场景「${persona.name}」`}
+                                                className="flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium text-muted-foreground active:bg-accent"
                                                 onClick={() =>
-                                                    setForm({
+                                                    setEditor({
                                                         id: persona.id,
                                                         name: persona.name,
                                                         icon: persona.icon,
@@ -224,17 +222,25 @@ export function NewChatSheet({
                                                     })
                                                 }
                                             >
-                                                <Pencil className="size-3.5" />
+                                                <Pencil
+                                                    className="size-3"
+                                                    aria-hidden="true"
+                                                />
+                                                编辑
                                             </button>
                                             <button
                                                 type="button"
-                                                aria-label={`删除${persona.name}`}
-                                                className="grid size-6 place-items-center rounded-md text-destructive active:bg-accent"
+                                                aria-label={`删除场景「${persona.name}」`}
+                                                className="flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium text-destructive active:bg-accent"
                                                 onClick={() =>
                                                     setDeleteTarget(persona)
                                                 }
                                             >
-                                                <Trash2 className="size-3.5" />
+                                                <Trash2
+                                                    className="size-3"
+                                                    aria-hidden="true"
+                                                />
+                                                删除
                                             </button>
                                         </div>
                                     )}
@@ -243,83 +249,14 @@ export function NewChatSheet({
                         })}
                     </div>
 
-                    {form ? (
-                        <div className="space-y-2 rounded-xl border border-border bg-card p-3">
-                            <div className="flex gap-2">
-                                <Input
-                                    value={form.icon}
-                                    maxLength={4}
-                                    aria-label="场景图标"
-                                    className="w-14 text-center"
-                                    onChange={(event) =>
-                                        setForm({
-                                            ...form,
-                                            icon: event.target.value,
-                                        })
-                                    }
-                                />
-                                <Input
-                                    value={form.name}
-                                    maxLength={40}
-                                    placeholder="场景名称"
-                                    onChange={(event) =>
-                                        setForm({
-                                            ...form,
-                                            name: event.target.value,
-                                        })
-                                    }
-                                />
-                            </div>
-                            <Input
-                                value={form.description}
-                                maxLength={120}
-                                placeholder="一句话描述（可选）"
-                                onChange={(event) =>
-                                    setForm({
-                                        ...form,
-                                        description: event.target.value,
-                                    })
-                                }
-                            />
-                            <Textarea
-                                value={form.prompt}
-                                rows={4}
-                                maxLength={8000}
-                                placeholder="场景设定：希望 AI 怎么配合、擅长什么、要避免什么…"
-                                onChange={(event) =>
-                                    setForm({
-                                        ...form,
-                                        prompt: event.target.value,
-                                    })
-                                }
-                            />
-                            <div className="flex justify-end gap-2">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setForm(null)}
-                                >
-                                    取消
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    disabled={busy}
-                                    onClick={() => void savePersona()}
-                                >
-                                    保存场景
-                                </Button>
-                            </div>
-                        </div>
-                    ) : (
-                        <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => setForm({ ...EMPTY_FORM })}
-                        >
-                            <Plus className="mr-1 size-4" />
-                            新建自定义场景
-                        </Button>
-                    )}
+                    <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => setEditor({ ...EMPTY_PERSONA_DRAFT })}
+                    >
+                        <Plus className="mr-1 size-4" />
+                        新建自定义场景
+                    </Button>
                 </div>
 
                 <div className="mt-4 space-y-2">
@@ -387,6 +324,17 @@ export function NewChatSheet({
                     {busy ? "创建中…" : "开始聊天"}
                 </Button>
             </SheetContent>
+
+            <PersonaEditorDialog
+                open={editor !== null}
+                draft={editor ?? EMPTY_PERSONA_DRAFT}
+                busy={busy}
+                onOpenChange={(next) => {
+                    if (!next) setEditor(null);
+                }}
+                onDraftChange={setEditor}
+                onSave={() => void savePersona()}
+            />
 
             <ConfirmDialog
                 open={deleteTarget !== null}

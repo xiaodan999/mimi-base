@@ -45,10 +45,11 @@ export const UPDATES: Update[] = [
     {
         date: "2026-12-11",
         title: "聊天支持 DeepSeek",
-        summary: "换用 DeepSeek 后聊天照旧，场景卡片也更清爽。",
+        summary: "换用 DeepSeek 后聊天照旧，场景编辑也更顺手。",
         links: [{ label: "去聊天", to: "/chat" }],
         fixed: [
             "自定义场景的编辑和删除按钮只在选中该场景后出现，不再一直挂在小卡片上，也不会挡住选中标记。",
+            "编辑自定义场景改用独立的弹窗：图标、名称、描述和设定分开填写，选其他场景时不会再残留编辑表单。",
         ],
         changed: [
             "聊天白名单支持 DeepSeek 的模型：显示正式名称，DeepSeek Flash 能发图片，思考强度可选低、高、最高。",
