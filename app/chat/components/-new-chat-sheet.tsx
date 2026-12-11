@@ -205,58 +205,54 @@ export function NewChatSheet({
                                                 "自定义场景"}
                                         </p>
                                     </button>
-                                    {active && !persona.builtin && (
-                                        <div className="mt-2 flex gap-1 border-t border-border/60 pt-1.5">
-                                            <button
-                                                type="button"
-                                                aria-label={`编辑场景「${persona.name}」`}
-                                                className="flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium text-muted-foreground active:bg-accent"
-                                                onClick={() =>
-                                                    setEditor({
-                                                        id: persona.id,
-                                                        name: persona.name,
-                                                        icon: persona.icon,
-                                                        description:
-                                                            persona.description,
-                                                        prompt: persona.prompt,
-                                                    })
-                                                }
-                                            >
-                                                <Pencil
-                                                    className="size-3"
-                                                    aria-hidden="true"
-                                                />
-                                                编辑
-                                            </button>
-                                            <button
-                                                type="button"
-                                                aria-label={`删除场景「${persona.name}」`}
-                                                className="flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium text-destructive active:bg-accent"
-                                                onClick={() =>
-                                                    setDeleteTarget(persona)
-                                                }
-                                            >
-                                                <Trash2
-                                                    className="size-3"
-                                                    aria-hidden="true"
-                                                />
-                                                删除
-                                            </button>
-                                        </div>
-                                    )}
                                 </div>
                             );
                         })}
                     </div>
 
-                    <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => setEditor({ ...EMPTY_PERSONA_DRAFT })}
-                    >
-                        <Plus className="mr-1 size-4" />
-                        新建自定义场景
-                    </Button>
+                    {/* Actions live below the grid: putting them inside the
+                        selected card would change its height. */}
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            className="flex-1"
+                            onClick={() =>
+                                setEditor({ ...EMPTY_PERSONA_DRAFT })
+                            }
+                        >
+                            <Plus className="mr-1 size-4" />
+                            新建自定义场景
+                        </Button>
+                        {!selected.builtin && (
+                            <>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    aria-label={`编辑场景「${selected.name}」`}
+                                    onClick={() =>
+                                        setEditor({
+                                            id: selected.id,
+                                            name: selected.name,
+                                            icon: selected.icon,
+                                            description: selected.description,
+                                            prompt: selected.prompt,
+                                        })
+                                    }
+                                >
+                                    <Pencil className="size-4" />
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    aria-label={`删除场景「${selected.name}」`}
+                                    className="text-destructive"
+                                    onClick={() => setDeleteTarget(selected)}
+                                >
+                                    <Trash2 className="size-4" />
+                                </Button>
+                            </>
+                        )}
+                    </div>
                 </div>
 
                 <div className="mt-4 space-y-2">
