@@ -169,13 +169,13 @@ AI_API_URL=http://127.0.0.1:4000/v1
 ```
 
 服务商由 `AI_PROVIDER` 选择（`server/ai/providers.ts` 里内置 `opencode` 和
-`deepseek`，一个部署只激活一个）。换服务商只改 `AI_PROVIDER`、`AI_MODEL`
-和 `AI_API_KEY`；`AI_API_URL` 可覆盖该服务商的上游地址（本地模拟器就用
-它）。模型在 API 和数据库里是 `provider/model`，例如
-`opencode/deepseek-v4.1-flash`、`deepseek/deepseek-flash`，所以两家同名的
-模型不会混淆。未指定模型的调用（记账、文案、周报等）和新聊天都用
-`AI_MODEL`；`AI_CHAT_MODELS` 只增减 `/chat` 可选的模型，留空即该服务商的
-完整目录。
+`deepseek`，一个部署只激活一个）。内置服务商只需要 `AI_PROVIDER` 和
+`AI_API_KEY`：表里的第一个模型就是默认模型（记账、文案、周报等），整张表
+就是 `/chat` 的可选列表，换服务商只改 `AI_PROVIDER` 一行。`AI_MODEL` /
+`AI_CHAT_MODELS` 是可选的覆盖（换默认模型、收窄列表），`AI_API_URL` 可
+覆盖上游地址（本地模拟器就用它）。模型在 API 和数据库里是
+`provider/model`，例如 `opencode/deepseek-v4.1-flash`、
+`deepseek/deepseek-flash`，所以两家同名的模型不会混淆。
 
 分开启动时，`bun run dev:frontend` 默认代理到 8090（PocketBase）和 9001（API）；
 后端换了端口就加 `PB_PORT=8091 API_PORT=9002 bun run dev:frontend`。

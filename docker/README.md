@@ -202,18 +202,18 @@ curl -fsS http://mimi-pb:8090/api/health`）。
 
 `mimi-app` 的 `.env.app`（完整示例见 `docker/.env.app.example`）：
 
-| 变量                                     | 说明                                         |
-| ---------------------------------------- | -------------------------------------------- |
-| `PB_URL`                                 | `http://mimi-pb:8090`（不能带 `/db`）        |
-| `PORT`                                   | 容器内监听端口，默认 9001                    |
-| `AI_API_KEY`                             | 站点 AI key；空则 AI 返回 503                |
-| `AI_PROVIDER`                            | 服务商表：`opencode`（默认）/ `deepseek`     |
-| `AI_API_URL`                             | 可选，覆盖该服务商的上游基础地址             |
-| `AI_MODEL`                               | 站点默认模型（本地 id 或 `provider/model`）  |
-| `AI_CHAT_MODELS`                         | 可选，`/chat` 额外可选模型（默认模型总在内） |
-| `AI_DAILY_REQUESTS_PER_USER`             | 每用户每日 AI 请求上限，`0` 不限             |
-| `GITHUB_TOKEN` / `GITHUB_REPO`           | 反馈 → GitHub issue                          |
-| `SUPERUSER_EMAIL` / `SUPERUSER_PASSWORD` | 功能建议状态写回；也是 dashboard 账号        |
-| `FFMPEG_PATH`                            | 可选，默认 PATH 里的 ffmpeg                  |
+| 变量                                     | 说明                                     |
+| ---------------------------------------- | ---------------------------------------- |
+| `PB_URL`                                 | `http://mimi-pb:8090`（不能带 `/db`）    |
+| `PORT`                                   | 容器内监听端口，默认 9001                |
+| `AI_API_KEY`                             | 站点 AI key；空则 AI 返回 503            |
+| `AI_PROVIDER`                            | 服务商表：`opencode`（默认）/ `deepseek` |
+| `AI_API_URL`                             | 可选，覆盖该服务商的上游基础地址         |
+| `AI_MODEL`                               | 可选，另选默认模型（留空用表里第一个）   |
+| `AI_CHAT_MODELS`                         | 可选，覆盖 `/chat` 列表（留空用整张表）  |
+| `AI_DAILY_REQUESTS_PER_USER`             | 每用户每日 AI 请求上限，`0` 不限         |
+| `GITHUB_TOKEN` / `GITHUB_REPO`           | 反馈 → GitHub issue                      |
+| `SUPERUSER_EMAIL` / `SUPERUSER_PASSWORD` | 功能建议状态写回；也是 dashboard 账号    |
+| `FFMPEG_PATH`                            | 可选，默认 PATH 里的 ffmpeg              |
 
 `mimi-pb` 不需要密钥：`pb_data` 里的数据、超级用户和设置都随目录走。
