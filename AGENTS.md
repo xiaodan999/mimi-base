@@ -519,22 +519,23 @@ Bun cache. `install:server` does the same for `server/package.json`. Re-check
   `POST /api/ai/chat/completions`, serves every AI call; `GET /api/ai/models`
   returns the effective model list. Models are identified as
   `provider/model` (`server/ai/providers.ts` owns the provider tables, and
-  `AI_PROVIDER` selects exactly one per deployment). A request may name a
-  model — it must be in that provider's allowlist (extended by
-  `AI_CHAT_MODELS`); bare ids from older bundles/runs resolve within the
-  active provider; unknown ids get 400, text-only models lose `tools`,
+  `AI_PROVIDER` selects exactly one per deployment). The provider table is also
+  the upstream base and the `/chat` picker. A request may name a model — it must
+  be in that provider's catalog; bare ids from older bundles/runs resolve within
+  the active provider; unknown ids get 400, text-only models lose `tools`,
   non-vision models reject images, and `reasoning_effort` is checked against
   `thinkingLevels`. A request that omits `model` (every feature call) gets the
-  site default `AI_DEFAULT_MODEL` (provider-local or qualified; empty = the provider's
-  first model), always appended to the list; a successful response carries it
-  back in `X-AI-Model` so the browser can stamp its cache. Keys and quotas
-  (`AI_API_KEY`, `AI_PROVIDER`, `AI_API_URL`, `AI_DEFAULT_MODEL`, `AI_CHAT_MODELS`,
+  site default `AI_DEFAULT_MODEL` (must be one of the provider's ids; empty =
+  the first; an unknown value warns and falls back to the first), which is
+  always in the list; a successful response carries it back in `X-AI-Model` so
+  the browser can stamp its cache. Keys and
+  quotas (`AI_API_KEY`, `AI_PROVIDER`, `AI_DEFAULT_MODEL`,
   `AI_DAILY_REQUESTS_PER_USER`) come from `.env.app`
   (dev: `.env`) and never reach the browser, PocketBase or logs.
-  `AI_API_URL` is an optional OpenAI-compatible base override for the active
-  provider (the relay appends `/chat/completions`); for local no-cost tests run
-  `bunx emulate --service ai`, set it to `http://127.0.0.1:4000/v1`, and use
-  any `AI_API_KEY`. Only notification/budget prefs live in
+  There is no per-deployment base or allowlist override: point a provider's
+  `baseUrl` at the local emulator for no-cost tests (`bunx emulate --service
+ai`, `http://127.0.0.1:4000/v1`, any `AI_API_KEY`). Only notification/budget
+  prefs live in
   `localStorage` (`mimi:ai:v1`);
   old saved API keys are scrubbed on load. Generated content is cached under
   `mimi:ai-cache:v1:*`; keys derived from progress include the user id, and

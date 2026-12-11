@@ -113,8 +113,9 @@ export type AiRelayDeps = {
     /** Injectable for tests; defaults to the process logger. */
     logger?: Logger;
     /**
-     * OpenAI-compatible API base, before `/chat/completions`. Defaults to
-     * OpenCode Go; set `AI_API_URL` to point it elsewhere (see config.ts).
+     * OpenAI-compatible API base, before `/chat/completions`; `server/main.ts`
+     * injects the active provider's base. The OpenCode default only covers
+     * focused tests that omit it.
      */
     apiUrl?: string;
 };

@@ -155,27 +155,17 @@ MIMI_DEV_LOWMEM=1
 `dev:all` 的峰值内存会从约 1.9GB 降到约 1.5GB，代价是首次打开页面慢
 一成左右（想自己定线程数就设 `RAYON_NUM_THREADS`，它优先）。
 
-不想花 AI 额度时，可以起一个本地模拟器：
-
-```bash
-bunx emulate --service ai
-```
-
-然后在 `.env` 里把 AI 指过去（模拟器不校验 Key，填什么都行）：
-
-```dotenv
-AI_API_KEY=test
-AI_API_URL=http://127.0.0.1:4000/v1
-```
-
 服务商由 `AI_PROVIDER` 选择（`server/ai/providers.ts` 里内置 `opencode` 和
-`deepseek`，一个部署只激活一个）。`AI_DEFAULT_MODEL` 是站点默认模型：记账、文案、
-周报等不传 `model` 的调用和新聊天都用它；留空则用该服务商表里的第一个。
-换服务商改 `AI_PROVIDER` + `AI_DEFAULT_MODEL` 即可。`AI_CHAT_MODELS` 收窄
-`/chat` 的列表，留空就是整张表；`AI_API_URL` 覆盖上游地址（本地模拟器
-就用它）。模型在 API 和数据库里是 `provider/model`，例如
+`deepseek`，一个部署只激活一个）。服务商表同时决定上游地址、默认模型和
+`/chat` 的可选列表；`AI_DEFAULT_MODEL` 可以另选默认模型（必须是表里的 id，
+留空用表里第一个），换服务商改 `AI_PROVIDER` + `AI_DEFAULT_MODEL` 即可。
+模型在 API 和数据库里是 `provider/model`，例如
 `opencode/deepseek-v4.1-flash`、`deepseek/deepseek-flash`，所以两家同名的
 模型不会混淆。
+
+不想花 AI 额度时，起本地模拟器 `bunx emulate --service ai`，再把
+`server/ai/providers.ts` 里对应服务商的 `baseUrl` 临时指到
+`http://127.0.0.1:4000/v1`（模拟器不校验 Key，`AI_API_KEY` 填什么都行）。
 
 分开启动时，`bun run dev:frontend` 默认代理到 8090（PocketBase）和 9001（API）；
 后端换了端口就加 `PB_PORT=8091 API_PORT=9002 bun run dev:frontend`。
@@ -290,8 +280,8 @@ Vercel 页面连到自己的域名或手机自己的 localhost，找不到 Pocke
 反向代理必须把 `/api/*` 转发到 `mimi-app:9001` 并关闭响应缓冲（Caddy
 `flush_interval -1`），否则流式输出会退化成一次性返回。
 
-**聊天**：底部的「聊天」标签是通用 AI 对话。可选模型由服务端白名单决定
-（`AI_CHAT_MODELS`，见 `docker/README.md`），客户端传其它模型 id
+**聊天**：底部的「聊天」标签是通用 AI 对话。可选模型由服务端的服务商目录
+决定（`server/ai/providers.ts`），客户端传其它模型 id
 会被拒绝；聊天记录保存在 PocketBase 的 `chat_*` 集合里，只有本人能读写。
 AI 的 `sandbox_*` 工具在服务器的 QuickJS 沙箱里运行 JavaScript（标准库，
 没有 Node/npm），不读写宿主机文件、不直接联网；`sandbox.fetch` /

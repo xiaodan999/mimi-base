@@ -208,9 +208,7 @@ curl -fsS http://mimi-pb:8090/api/health`）。
 | `PORT`                                   | 容器内监听端口，默认 9001                |
 | `AI_API_KEY`                             | 站点 AI key；空则 AI 返回 503            |
 | `AI_PROVIDER`                            | 服务商表：`opencode`（默认）/ `deepseek` |
-| `AI_API_URL`                             | 可选，覆盖该服务商的上游基础地址         |
 | `AI_DEFAULT_MODEL`                       | 站点默认模型；留空用表里第一个           |
-| `AI_CHAT_MODELS`                         | 可选，覆盖 `/chat` 列表（留空用整张表）  |
 | `AI_DAILY_REQUESTS_PER_USER`             | 每用户每日 AI 请求上限，`0` 不限         |
 | `GITHUB_TOKEN` / `GITHUB_REPO`           | 反馈 → GitHub issue                      |
 | `SUPERUSER_EMAIL` / `SUPERUSER_PASSWORD` | 功能建议状态写回；也是 dashboard 账号    |

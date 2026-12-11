@@ -8,13 +8,13 @@
  * an env change — no code change, no client rebuild.
  *
  * Adding a provider or a model is a code change here, reviewed with the
- * deploy. A custom OpenAI-compatible endpoint still works through `AI_API_URL`
- * plus an `AI_DEFAULT_MODEL` id the table does not know (conservative flags).
+ * deploy. A provider's table is also its `/chat` list and its upstream base;
+ * `AI_DEFAULT_MODEL` must name one of its ids (anything else warns and falls
+ * back to the table's first model).
  */
 
 import type { ChatModelInfo } from "../../lib/contracts/chat-models";
 import {
-    conservativeModelInfo,
     MAX_MODEL_ID_CHARS,
     type ModelCapabilities,
     normalizeModelId,
@@ -39,8 +39,6 @@ export type AiPolicyConfig = {
     provider?: string;
     /** `AI_DEFAULT_MODEL`; provider-local or `provider/model`. Empty = first. */
     defaultModel?: string;
-    /** `AI_CHAT_MODELS`; extra entries, empty = the provider's full catalog. */
-    chatModels?: string;
 };
 
 export type AiPolicy = {
@@ -161,26 +159,11 @@ function parseModelRef(
     return "";
 }
 
-function capabilitiesFor(
-    provider: AiProvider,
-    localId: string,
-): ModelCapabilities {
-    const known = provider.models.find((model) => model.id === localId);
-    if (known) return known;
-    // Unknown-but-configured ids keep working with conservative flags.
-    const {
-        id: _id,
-        provider: _provider,
-        ...capabilities
-    } = conservativeModelInfo(qualifiedModelId(provider.id, localId));
-    return { ...capabilities, id: localId };
-}
-
 function fits(id: string): boolean {
     return id.length <= MAX_MODEL_ID_CHARS;
 }
 
-/** Resolve `AI_PROVIDER` + `AI_DEFAULT_MODEL` + `AI_CHAT_MODELS` into a policy. */
+/** Resolve `AI_PROVIDER` + `AI_DEFAULT_MODEL` into the deployment's policy. */
 export function resolveAiPolicy(input: AiPolicyConfig = {}): AiPolicy {
     const warnings: string[] = [];
 
@@ -200,78 +183,34 @@ export function resolveAiPolicy(input: AiPolicyConfig = {}): AiPolicy {
         warnings,
     );
 
-    const entries = (input.chatModels ?? "")
-        .split(",")
-        .map((value) => value.trim())
-        .filter((value) => value !== "");
-
-    const locals: string[] = [];
-    if (entries.length === 0) {
-        for (const model of provider.models) locals.push(model.id);
-    } else {
-        for (const entry of entries) {
-            const local = parseModelRef(
-                entry,
-                provider,
-                "AI_CHAT_MODELS",
-                warnings,
-            );
-            if (local !== "") locals.push(local);
-        }
-    }
-    // A typo-ed allowlist must not take AI down: fall back to the catalog.
-    if (locals.length === 0) {
-        for (const model of provider.models) locals.push(model.id);
-    }
-
-    const seen = new Set<string>();
+    // The provider table is the /chat list; there is no separate allowlist.
     const models: ChatModelInfo[] = [];
-    const known = (localId: string) =>
-        provider.models.some((model) => model.id === localId);
-    for (const local of locals) {
-        if (seen.has(local)) continue;
-        seen.add(local);
-        const id = qualifiedModelId(provider.id, local);
+    for (const model of provider.models) {
+        const id = qualifiedModelId(provider.id, model.id);
         if (!fits(id)) {
             warnings.push(
                 `model id "${id}" exceeds ${MAX_MODEL_ID_CHARS} characters; ignored`,
             );
             continue;
         }
-        if (!known(local)) {
-            warnings.push(
-                `AI_CHAT_MODELS: "${local}" is not defined for provider "${provider.id}"; using conservative capabilities`,
-            );
-        }
-        models.push(
-            qualifyModel(provider.id, capabilitiesFor(provider, local)),
-        );
+        models.push(qualifyModel(provider.id, model));
     }
 
-    const preferred =
-        defaultLocal === "" ? "" : qualifiedModelId(provider.id, defaultLocal);
-    if (preferred !== "" && !fits(preferred)) {
-        warnings.push(
-            `AI_DEFAULT_MODEL "${preferred}" exceeds ${MAX_MODEL_ID_CHARS} characters; using the first model`,
-        );
-    } else if (preferred !== "" && !models.some((m) => m.id === preferred)) {
-        if (!known(defaultLocal)) {
+    let preferred = "";
+    if (defaultLocal !== "") {
+        if (provider.models.some((model) => model.id === defaultLocal)) {
+            preferred = qualifiedModelId(provider.id, defaultLocal);
+        } else {
             warnings.push(
-                `AI_DEFAULT_MODEL: "${defaultLocal}" is not defined for provider "${provider.id}"; using conservative capabilities`,
+                `AI_DEFAULT_MODEL "${defaultLocal}" is not defined for provider "${provider.id}"; using the first model`,
             );
         }
-        models.push(
-            qualifyModel(provider.id, capabilitiesFor(provider, defaultLocal)),
-        );
     }
 
     return {
         provider,
         models,
-        defaultModel: resolveDefaultModel(
-            models,
-            preferred !== "" && fits(preferred) ? preferred : "",
-        ),
+        defaultModel: resolveDefaultModel(models, preferred),
         warnings,
     };
 }

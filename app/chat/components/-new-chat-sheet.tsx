@@ -328,8 +328,8 @@ export function NewChatSheet({
                     </h3>
                     {models.length === 0 ? (
                         <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
-                            站点还没有配置可用的聊天模型，请联系管理员配置
-                            AI_CHAT_MODELS。
+                            站点还没有配置可用的聊天模型，请联系管理员在服务商
+                            目录里添加模型。
                         </p>
                     ) : (
                         <div className="space-y-1.5">

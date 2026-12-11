@@ -36,14 +36,10 @@ export const config = {
     ),
     ai: {
         apiKey: text("AI_API_KEY"),
-        /** Optional OpenAI-compatible base; overrides the provider's default. */
-        apiUrl: text("AI_API_URL"),
         /** Provider table from server/ai/providers.ts; default `opencode`. */
         provider: text("AI_PROVIDER", "opencode"),
         /** Site default model; empty uses the provider's first model. */
         defaultModel: text("AI_DEFAULT_MODEL"),
-        /** Extra models `/chat` may pick from; empty = the provider catalog. */
-        chatModels: text("AI_CHAT_MODELS"),
         dailyLimit: integer("AI_DAILY_REQUESTS_PER_USER", 100),
     },
     feedback: {

@@ -22,7 +22,6 @@ await sandbox.ensure();
 const aiPolicy = resolveAiPolicy({
     provider: config.ai.provider,
     defaultModel: config.ai.defaultModel,
-    chatModels: config.ai.chatModels,
 });
 const aiLog = logger.child("ai");
 for (const warning of aiPolicy.warnings) aiLog.warn(warning);
@@ -32,7 +31,7 @@ const app = createApp({
     ai: {
         pbBaseUrl: config.pbUrl,
         apiKey: config.ai.apiKey,
-        apiUrl: config.ai.apiUrl || aiPolicy.provider.baseUrl,
+        apiUrl: aiPolicy.provider.baseUrl,
         defaultModel: aiPolicy.defaultModel ?? "",
         chatModels: aiPolicy.models,
         provider: {
