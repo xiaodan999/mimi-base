@@ -207,8 +207,9 @@ curl -fsS http://mimi-pb:8090/api/health`）。
 | `PB_URL`                                 | `http://mimi-pb:8090`（不能带 `/db`）        |
 | `PORT`                                   | 容器内监听端口，默认 9001                    |
 | `AI_API_KEY`                             | 站点 AI key；空则 AI 返回 503                |
-| `AI_API_URL`                             | 可选，上游基础地址，默认 OpenCode Go         |
-| `AI_MODEL`                               | 站点默认模型，未指定模型的调用都用它         |
+| `AI_PROVIDER`                            | 服务商表：`opencode`（默认）/ `deepseek`     |
+| `AI_API_URL`                             | 可选，覆盖该服务商的上游基础地址             |
+| `AI_MODEL`                               | 站点默认模型（本地 id 或 `provider/model`）  |
 | `AI_CHAT_MODELS`                         | 可选，`/chat` 额外可选模型（默认模型总在内） |
 | `AI_DAILY_REQUESTS_PER_USER`             | 每用户每日 AI 请求上限，`0` 不限             |
 | `GITHUB_TOKEN` / `GITHUB_REPO`           | 反馈 → GitHub issue                          |

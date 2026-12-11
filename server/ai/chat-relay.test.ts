@@ -11,7 +11,8 @@ const UPSTREAM = "https://opencode.ai/zen/go/v1/chat/completions";
 
 const MODELS: ChatModelInfo[] = [
     {
-        id: "vision-model",
+        id: "test/vision-model",
+        provider: "test",
         label: "Vision",
         vision: true,
         tools: true,
@@ -20,7 +21,8 @@ const MODELS: ChatModelInfo[] = [
         contextWindow: 200_000,
     },
     {
-        id: "text-model",
+        id: "test/text-model",
+        provider: "test",
         label: "Text",
         vision: false,
         tools: false,
@@ -50,8 +52,9 @@ function harness(overrides: Partial<AiRelayDeps> = {}) {
         ai: {
             pbBaseUrl: PB_BASE,
             apiKey: "server-key",
-            defaultModel: "text-model",
+            defaultModel: "test/text-model",
             chatModels: MODELS,
+            provider: { id: "test", label: "Test Provider" },
             dailyLimit: 0,
             fetch: fetchImpl,
             ...overrides,
@@ -95,7 +98,7 @@ describe("chat model allowlist", () => {
         expect(res.status).toBe(200);
         expect(await res.json()).toEqual({
             models: MODELS,
-            defaultModel: "text-model",
+            defaultModel: "test/text-model",
             keyConfigured: true,
         });
     });
@@ -104,13 +107,13 @@ describe("chat model allowlist", () => {
         const { app, calls } = harness();
         const res = await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "vision-model",
+                model: "test/vision-model",
                 messages: [{ role: "user", content: "hi" }],
                 stream: true,
             }),
         );
         expect(res.status).toBe(200);
-        expect(upstreamBody(calls).model).toBe("vision-model");
+        expect(upstreamBody(calls).model).toBe("test/vision-model");
     });
 
     test("chat falls back to the default when model is omitted", async () => {
@@ -120,7 +123,7 @@ describe("chat model allowlist", () => {
                 messages: [{ role: "user", content: "hi" }],
             }),
         );
-        expect(upstreamBody(calls).model).toBe("text-model");
+        expect(upstreamBody(calls).model).toBe("test/text-model");
     });
 
     test("chat rejects an unknown model id without calling upstream", async () => {
@@ -142,7 +145,7 @@ describe("chat model allowlist", () => {
         const { app, calls } = harness();
         await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "text-model",
+                model: "test/text-model",
                 messages: [{ role: "user", content: "hi" }],
                 tools: [{ type: "function", function: { name: "x" } }],
                 tool_choice: "auto",
@@ -157,7 +160,7 @@ describe("chat model allowlist", () => {
         const { app, calls } = harness();
         await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "vision-model",
+                model: "test/vision-model",
                 messages: [{ role: "user", content: "hi" }],
                 tools: [{ type: "function", function: { name: "x" } }],
             }),
@@ -169,7 +172,7 @@ describe("chat model allowlist", () => {
         const { app, calls } = harness();
         const res = await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "text-model",
+                model: "test/text-model",
                 messages: [
                     {
                         role: "user",
@@ -195,7 +198,7 @@ describe("chat model allowlist", () => {
         const { app } = harness();
         const res = await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "vision-model",
+                model: "test/vision-model",
                 messages: [
                     {
                         role: "user",
@@ -216,7 +219,7 @@ describe("chat model allowlist", () => {
         const { app, calls } = harness();
         const res = await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "vision-model",
+                model: "test/vision-model",
                 messages: [{ role: "user", content: "hi" }],
                 reasoning_effort: "high",
             }),
@@ -230,7 +233,7 @@ describe("chat model allowlist", () => {
         for (const effort of ["max", "ultra"]) {
             const res = await app.handle(
                 chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                    model: "vision-model",
+                    model: "test/vision-model",
                     messages: [{ role: "user", content: "hi" }],
                     reasoning_effort: effort,
                 }),
@@ -247,7 +250,7 @@ describe("chat model allowlist", () => {
         const { app } = harness();
         const res = await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "text-model",
+                model: "test/text-model",
                 messages: [{ role: "user", content: "hi" }],
                 reasoning_effort: "low",
             }),
@@ -259,7 +262,7 @@ describe("chat model allowlist", () => {
         const { app, calls } = harness();
         await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
-                model: "vision-model",
+                model: "test/vision-model",
                 messages: [{ role: "user", content: "hi" }],
                 reasoning_effort: "",
             }),
@@ -268,7 +271,7 @@ describe("chat model allowlist", () => {
     });
 
     test("always includes the default model in the list", async () => {
-        const { app } = harness({ defaultModel: "extra-model" });
+        const { app } = harness({ defaultModel: "test/extra-model" });
         const res = await app.handle(
             request(AI_MODELS_PATH, {
                 headers: { Authorization: "good-token" },
@@ -279,14 +282,19 @@ describe("chat model allowlist", () => {
             models: ChatModelInfo[];
             defaultModel: string;
         };
-        expect(body.defaultModel).toBe("extra-model");
+        expect(body.defaultModel).toBe("test/extra-model");
         expect(body.models.map((model) => model.id)).toEqual([
-            "vision-model",
-            "text-model",
-            "extra-model",
+            "test/vision-model",
+            "test/text-model",
+            "test/extra-model",
         ]);
         expect(
-            body.models.find((model) => model.id === "extra-model"),
-        ).toMatchObject({ vision: false, tools: true, thinkingLevels: [] });
+            body.models.find((model) => model.id === "test/extra-model"),
+        ).toMatchObject({
+            provider: "test",
+            vision: false,
+            tools: true,
+            thinkingLevels: [],
+        });
     });
 });

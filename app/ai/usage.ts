@@ -6,6 +6,8 @@
  * 另有按用户的每日次数限制。
  */
 
+import { localModelId } from "@/lib/contracts/chat-models";
+
 import type { AiSettings } from "./config";
 
 export type AiUsage = {
@@ -48,7 +50,10 @@ function emptyDay(): DailyUsage {
 }
 
 export function priceFor(model: string): { input: number; output: number } {
-    return PRICING.find((entry) => entry.match.test(model)) ?? DEFAULT_PRICE;
+    // Match the model's vendor, not the provider slug: a provider named after
+    // another vendor's model must not shadow the real pricing row.
+    const target = localModelId(model);
+    return PRICING.find((entry) => entry.match.test(target)) ?? DEFAULT_PRICE;
 }
 
 export function estimateCostUsd(model: string, usage: AiUsage): number {

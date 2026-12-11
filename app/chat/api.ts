@@ -72,6 +72,8 @@ function isChatModel(value: unknown): value is ChatModel {
     return (
         typeof model.id === "string" &&
         model.id.trim() !== "" &&
+        typeof model.provider === "string" &&
+        model.provider.trim() !== "" &&
         typeof model.label === "string" &&
         typeof model.vision === "boolean" &&
         typeof model.tools === "boolean" &&

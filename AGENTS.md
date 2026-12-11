@@ -517,18 +517,22 @@ Bun cache. `install:server` does the same for `server/package.json`. Re-check
   503 keeps the original text and the 反馈 form still submits.
   **The site owns the only key; there is no BYOK path.** One endpoint,
   `POST /api/ai/chat/completions`, serves every AI call; `GET /api/ai/models`
-  returns the effective model list. A request may name a model — it must be in
-  the server allowlist (`server/ai/models.ts`, extended by `AI_CHAT_MODELS`),
-  unknown ids get 400, text-only models lose `tools`, non-vision models reject
-  images, and `reasoning_effort` is checked against `thinkingLevels`. A request
-  that omits `model` (every feature call) gets the site default `AI_MODEL`,
-  which is always appended to the list; a successful response carries it back
-  in `X-AI-Model` so the browser can stamp its cache. Keys and quotas
-  (`AI_API_KEY`, `AI_API_URL`, `AI_MODEL`, `AI_CHAT_MODELS`,
+  returns the effective model list. Models are identified as
+  `provider/model` (`server/ai/providers.ts` owns the provider tables, and
+  `AI_PROVIDER` selects exactly one per deployment). A request may name a
+  model — it must be in that provider's allowlist (extended by
+  `AI_CHAT_MODELS`); bare ids from older bundles/runs resolve within the
+  active provider; unknown ids get 400, text-only models lose `tools`,
+  non-vision models reject images, and `reasoning_effort` is checked against
+  `thinkingLevels`. A request that omits `model` (every feature call) gets the
+  site default `AI_MODEL` (provider-local or qualified; empty = the provider's
+  first model), always appended to the list; a successful response carries it
+  back in `X-AI-Model` so the browser can stamp its cache. Keys and quotas
+  (`AI_API_KEY`, `AI_PROVIDER`, `AI_API_URL`, `AI_MODEL`, `AI_CHAT_MODELS`,
   `AI_DAILY_REQUESTS_PER_USER`) come from `.env.app`
   (dev: `.env`) and never reach the browser, PocketBase or logs.
-  `AI_API_URL` is an optional OpenAI-compatible base (the relay appends
-  `/chat/completions`); for local no-cost tests run
+  `AI_API_URL` is an optional OpenAI-compatible base override for the active
+  provider (the relay appends `/chat/completions`); for local no-cost tests run
   `bunx emulate --service ai`, set it to `http://127.0.0.1:4000/v1`, and use
   any `AI_API_KEY`. Only notification/budget prefs live in
   `localStorage` (`mimi:ai:v1`);

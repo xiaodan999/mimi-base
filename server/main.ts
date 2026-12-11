@@ -8,7 +8,7 @@
  * `PB_URL`.
  */
 
-import { resolveChatModels } from "./ai/models";
+import { resolveAiPolicy } from "./ai/providers";
 import { createSandboxService } from "./ai/sandbox/sandbox";
 import { createApp } from "./app";
 import { config, isDev } from "./config";
@@ -19,14 +19,26 @@ import { setRequestIp } from "./http/request-ip";
 const sandbox = createSandboxService();
 await sandbox.ensure();
 
+const aiPolicy = resolveAiPolicy({
+    provider: config.ai.provider,
+    model: config.ai.model,
+    chatModels: config.ai.chatModels,
+});
+const aiLog = logger.child("ai");
+for (const warning of aiPolicy.warnings) aiLog.warn(warning);
+
 const app = createApp({
     pbBaseUrl: config.pbUrl,
     ai: {
         pbBaseUrl: config.pbUrl,
         apiKey: config.ai.apiKey,
-        apiUrl: config.ai.apiUrl,
-        defaultModel: config.ai.model,
-        chatModels: resolveChatModels(config.ai.chatModels, config.ai.model),
+        apiUrl: config.ai.apiUrl || aiPolicy.provider.baseUrl,
+        defaultModel: aiPolicy.defaultModel ?? "",
+        chatModels: aiPolicy.models,
+        provider: {
+            id: aiPolicy.provider.id,
+            label: aiPolicy.provider.label,
+        },
         dailyLimit: config.ai.dailyLimit,
         sandbox,
         // Dev shares one home network, so private/loopback callers (Vite

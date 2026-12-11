@@ -161,11 +161,11 @@ describe("chatText / streamChat", () => {
                 status: 200,
                 headers: {
                     "content-type": "application/json",
-                    "x-ai-model": "deepseek-flash",
+                    "x-ai-model": "deepseek/deepseek-flash",
                 },
             });
         await chatText(settings, messages);
-        expect(getAiModel()).toBe("deepseek-flash");
+        expect(getAiModel()).toBe("deepseek/deepseek-flash");
     });
 
     test("非流式返回正文并带上 usage 统计", async () => {

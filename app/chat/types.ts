@@ -9,7 +9,10 @@
  */
 
 export type ChatModel = {
+    /** Provider-qualified id, e.g. `deepseek/deepseek-flash`. */
     id: string;
+    /** Provider slug that serves this model. */
+    provider: string;
     label: string;
     vision: boolean;
     tools: boolean;

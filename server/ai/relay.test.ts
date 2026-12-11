@@ -4,10 +4,34 @@ import { createApp } from "../app";
 import { createLogger } from "../http/logger";
 import { AI_CHAT_COMPLETIONS_PATH, AI_HEALTH_PATH } from "../routes/ai";
 import { apiRequest, authHeader, json } from "../test-helpers";
+import type { ChatModelInfo } from "./models";
 import type { AiRelayDeps } from "./relay";
 
 const PB_BASE = "http://127.0.0.1:8090";
 const UPSTREAM = "https://opencode.ai/zen/go/v1/chat/completions";
+
+const MODELS: ChatModelInfo[] = [
+    {
+        id: "opencode/deepseek-v4.1-flash",
+        provider: "opencode",
+        label: "DeepSeek V4.1 Flash",
+        vision: true,
+        tools: true,
+        reasoning: true,
+        thinkingLevels: ["low", "high", "max"],
+        contextWindow: 1_000_000,
+    },
+    {
+        id: "opencode/glm-5.3-flash",
+        provider: "opencode",
+        label: "GLM-5.3 Flash",
+        vision: true,
+        tools: true,
+        reasoning: true,
+        thinkingLevels: ["low", "high", "max"],
+        contextWindow: 1_000_000,
+    },
+];
 
 type Call = { url: string; init?: RequestInit };
 
@@ -31,7 +55,9 @@ function harness(overrides: Partial<AiRelayDeps> = {}) {
         ai: {
             pbBaseUrl: PB_BASE,
             apiKey: "server-key",
-            defaultModel: "deepseek-v4.1-flash",
+            defaultModel: "opencode/deepseek-v4.1-flash",
+            chatModels: MODELS,
+            provider: { id: "opencode", label: "OpenCode Go" },
             dailyLimit: 0,
             fetch: fetchImpl,
             ...overrides,
@@ -86,7 +112,9 @@ function appWithUpstream(upstream: () => Response, lines: string[]) {
         ai: {
             pbBaseUrl: PB_BASE,
             apiKey: "server-key",
-            defaultModel: "deepseek-v4.1-flash",
+            defaultModel: "opencode/deepseek-v4.1-flash",
+            chatModels: MODELS,
+            provider: { id: "opencode", label: "OpenCode Go" },
             dailyLimit: 0,
             fetch: fetchImpl,
             logger: createLogger({
@@ -133,7 +161,8 @@ describe("routing", () => {
         expect(await res.json()).toEqual({
             ok: true,
             keyConfigured: true,
-            model: "deepseek-v4.1-flash",
+            provider: "opencode",
+            model: "opencode/deepseek-v4.1-flash",
         });
     });
 
@@ -229,9 +258,11 @@ describe("request forwarding", () => {
         const body = JSON.parse(
             String(upstreamCall(calls).init?.body),
         ) as Record<string, unknown>;
-        expect(body.model).toBe("deepseek-v4.1-flash");
+        expect(body.model).toBe("opencode/deepseek-v4.1-flash");
         expect(body.max_tokens).toBe(8192);
-        expect(res.headers.get("x-ai-model")).toBe("deepseek-v4.1-flash");
+        expect(res.headers.get("x-ai-model")).toBe(
+            "opencode/deepseek-v4.1-flash",
+        );
     });
 
     test("rejects an id outside the allowlist", async () => {
@@ -256,6 +287,24 @@ describe("request forwarding", () => {
         const res = await app.handle(
             chatRequest({
                 body: {
+                    model: "opencode/glm-5.3-flash",
+                    messages: [{ role: "user", content: "hi" }],
+                },
+            }),
+        );
+        expect(res.status).toBe(200);
+        const body = JSON.parse(
+            String(upstreamCall(calls).init?.body),
+        ) as Record<string, unknown>;
+        expect(body.model).toBe("opencode/glm-5.3-flash");
+        expect(res.headers.get("x-ai-model")).toBe("opencode/glm-5.3-flash");
+    });
+
+    test("accepts a bare id from a bundle that predates qualification", async () => {
+        const { app, calls } = harness();
+        const res = await app.handle(
+            chatRequest({
+                body: {
                     model: "glm-5.3-flash",
                     messages: [{ role: "user", content: "hi" }],
                 },
@@ -265,8 +314,8 @@ describe("request forwarding", () => {
         const body = JSON.parse(
             String(upstreamCall(calls).init?.body),
         ) as Record<string, unknown>;
-        expect(body.model).toBe("glm-5.3-flash");
-        expect(res.headers.get("x-ai-model")).toBe("glm-5.3-flash");
+        expect(body.model).toBe("opencode/glm-5.3-flash");
+        expect(res.headers.get("x-ai-model")).toBe("opencode/glm-5.3-flash");
     });
 
     test("missing server key is 503", async () => {
@@ -311,7 +360,7 @@ describe("request forwarding", () => {
             ai: {
                 pbBaseUrl: PB_BASE,
                 apiKey: "server-key",
-                defaultModel: "deepseek-v4.1-flash",
+                defaultModel: "opencode/deepseek-v4.1-flash",
                 dailyLimit: 0,
                 fetch: fetchImpl,
             },
@@ -410,7 +459,7 @@ describe("streaming", () => {
             ai: {
                 pbBaseUrl: PB_BASE,
                 apiKey: "server-key",
-                defaultModel: "deepseek-v4.1-flash",
+                defaultModel: "opencode/deepseek-v4.1-flash",
                 dailyLimit: 0,
                 fetch: fetchImpl,
             },
@@ -420,7 +469,9 @@ describe("streaming", () => {
         expect(res.status).toBe(200);
         expect(res.headers.get("content-type")).toBe("text/event-stream");
         expect(res.headers.get("x-accel-buffering")).toBe("no");
-        expect(res.headers.get("x-ai-model")).toBe("deepseek-v4.1-flash");
+        expect(res.headers.get("x-ai-model")).toBe(
+            "opencode/deepseek-v4.1-flash",
+        );
 
         const reader = res.body!.getReader();
         const first = await reader.read();

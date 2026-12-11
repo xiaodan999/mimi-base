@@ -39,6 +39,8 @@ import { ModelPicker } from "./-model-picker";
 export type ChatHeaderProps = {
     conversation: ChatConversation;
     models: readonly ChatModel[];
+    /** Resolved id; `conversation.model` may still be a pre-qualification one. */
+    currentModelId: string;
     thinking: string;
     running: boolean;
     onChangeModel: (modelId: string) => void;
@@ -60,6 +62,7 @@ export type ChatHeaderProps = {
 export function ChatHeader({
     conversation,
     models,
+    currentModelId,
     thinking,
     running,
     onChangeModel,
@@ -115,7 +118,7 @@ export function ChatHeader({
                             <>
                                 <ModelPicker
                                     models={models}
-                                    value={conversation.model}
+                                    value={currentModelId}
                                     thinking={thinking}
                                     onChange={onChangeModel}
                                     onThinkingChange={onChangeThinking}

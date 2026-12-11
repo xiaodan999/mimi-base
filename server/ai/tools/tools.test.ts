@@ -735,7 +735,7 @@ describe("tools relay wiring", () => {
             ai: {
                 pbBaseUrl: PB_BASE,
                 apiKey: "server-key",
-                defaultModel: "deepseek-v4.1-flash",
+                defaultModel: "opencode/deepseek-v4.1-flash",
                 dailyLimit: 0,
                 fetch: (async (
                     input: RequestInfo | URL,

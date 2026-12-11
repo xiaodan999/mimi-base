@@ -19,6 +19,7 @@ import {
     useChatPersonas,
 } from "@/app/chat/data";
 import { conversationToMarkdown, markdownFilename } from "@/app/chat/export";
+import { resolveConversationModel } from "@/app/chat/models";
 import {
     DEFAULT_PERSONA_NAME,
     findPersona,
@@ -94,10 +95,11 @@ function ChatConversationView({
 
     const models = modelsQuery.data?.models ?? [];
     const fallbackId = modelsQuery.data?.defaultModel ?? "";
-    const model =
-        models.find((item) => item.id === conversation.model) ??
-        models.find((item) => item.id === fallbackId) ??
-        models[0];
+    const model = resolveConversationModel(
+        models,
+        conversation.model,
+        fallbackId,
+    );
 
     // Only send an effort the selected model advertises; a stored level can
     // become invalid when the conversation switches models.
@@ -167,7 +169,7 @@ function ChatConversationView({
                     (async () => {
                         const copy = await actions.createConversation({
                             title: `${conversation.title}（分支）`,
-                            model: conversation.model,
+                            model: model?.id ?? conversation.model,
                             thinking: conversation.thinking,
                             persona,
                         });
@@ -214,6 +216,7 @@ function ChatConversationView({
             conversation.sandboxFiles,
             conversation.thinking,
             conversation.title,
+            model?.id,
             navigate,
             personasQuery.data,
             session.messages,
@@ -256,6 +259,7 @@ function ChatConversationView({
             <ChatHeader
                 conversation={conversation}
                 models={models}
+                currentModelId={model?.id ?? conversation.model}
                 thinking={thinking}
                 running={session.running}
                 onChangeModel={(modelId) => {

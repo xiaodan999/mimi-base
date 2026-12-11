@@ -34,8 +34,11 @@ beforeEach(() => {
     handler = () =>
         new Response(
             JSON.stringify({
-                models: [{ id: "deepseek-flash" }, { id: "glm-5.3-flash" }],
-                defaultModel: "deepseek-flash",
+                models: [
+                    { id: "deepseek/deepseek-flash" },
+                    { id: "deepseek/deepseek-v4-pro" },
+                ],
+                defaultModel: "deepseek/deepseek-flash",
             }),
             { status: 200, headers: { "content-type": "application/json" } },
         );
@@ -51,9 +54,9 @@ afterEach(() => {
 
 describe("resolveAiModel", () => {
     test("从 /models 取默认模型并持久化", async () => {
-        expect(await resolveAiModel()).toBe("deepseek-flash");
-        expect(getAiModel()).toBe("deepseek-flash");
-        expect(store.get("mimi:ai-model:v1")).toBe("deepseek-flash");
+        expect(await resolveAiModel()).toBe("deepseek/deepseek-flash");
+        expect(getAiModel()).toBe("deepseek/deepseek-flash");
+        expect(store.get("mimi:ai-model:v1")).toBe("deepseek/deepseek-flash");
         expect(calls[0]?.url).toBe("https://mimi.example.com/api/ai/models");
         expect(new Headers(calls[0]?.init?.headers).get("authorization")).toBe(
             "pb-token",
@@ -67,12 +70,12 @@ describe("resolveAiModel", () => {
     });
 
     test("失败时保留上次已知的模型，下次还能重试", async () => {
-        rememberAiModel("deepseek-v4-pro");
+        rememberAiModel("deepseek/deepseek-v4-pro");
         handler = () => new Response("nope", { status: 500 });
-        expect(await resolveAiModel()).toBe("deepseek-v4-pro");
+        expect(await resolveAiModel()).toBe("deepseek/deepseek-v4-pro");
         expect(calls).toHaveLength(1);
         // 失败不缓存：下一次会重新请求。
-        expect(await resolveAiModel()).toBe("deepseek-v4-pro");
+        expect(await resolveAiModel()).toBe("deepseek/deepseek-v4-pro");
         expect(calls).toHaveLength(2);
     });
 
@@ -80,7 +83,7 @@ describe("resolveAiModel", () => {
         handler = () =>
             new Response(
                 JSON.stringify({
-                    models: [{ id: "glm-5.3-flash" }],
+                    models: [{ id: "deepseek/deepseek-v4-pro" }],
                     defaultModel: "ghost-model",
                 }),
                 { status: 200 },
@@ -90,7 +93,7 @@ describe("resolveAiModel", () => {
     });
 
     test("resetAiModel 清掉内存和本地值", async () => {
-        rememberAiModel("deepseek-flash");
+        rememberAiModel("deepseek/deepseek-flash");
         resetAiModel();
         expect(getAiModel()).toBe("");
         expect(store.has("mimi:ai-model:v1")).toBe(false);

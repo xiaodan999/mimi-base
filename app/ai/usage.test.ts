@@ -43,6 +43,13 @@ describe("花费估算", () => {
         expect(priceFor("mystery-model").input).toBe(1);
     });
 
+    test("provider 前缀不参与单价匹配", () => {
+        expect(priceFor("deepseek/deepseek-flash").input).toBe(0.28);
+        expect(priceFor("vendor/gpt-4o").input).toBe(2.5);
+        // A provider named after another vendor must not shadow the model.
+        expect(priceFor("claude-proxy/llama-3").input).toBe(0.2);
+    });
+
     test("formatUsd 处理 0 / 极小值 / 正常值", () => {
         expect(formatUsd(0)).toBe("$0");
         expect(formatUsd(0.001)).toBe("<$0.01");

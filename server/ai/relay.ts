@@ -45,7 +45,6 @@ import {
     hasImagePart,
     normalizeModelId,
     normalizeThinkingLevel,
-    resolveChatModels,
     resolveDefaultModel,
     withDefaultModel,
 } from "./models";
@@ -89,13 +88,15 @@ export type AiRelayDeps = {
     pbBaseUrl: string;
     /** Server-held key. Empty disables chat (health stays up). */
     apiKey: string;
-    /** Site default model (`AI_MODEL`); injected when a request omits one. */
+    /** Site default model (`provider/model`); injected on omitted ones. */
     defaultModel: string;
     /**
-     * Optional model allowlist. The default is always included; omitted
-     * entries fall back to the built-in catalog (see models.ts).
+     * Effective model list. The default is always included; the relay keeps a
+     * conservative entry when a caller forgets to pass it.
      */
     chatModels?: ChatModelInfo[];
+    /** Active provider, for health and upstream error logs. */
+    provider?: { id: string; label: string };
     /** Per-user daily request cap for the shared key; 0 = unlimited. */
     dailyLimit: number;
     /** Server-side code sandbox; omitted in focused tests. */
@@ -119,7 +120,12 @@ export type AiRelayDeps = {
 };
 
 export type AiRelay = {
-    health(): { ok: true; keyConfigured: boolean; model: string };
+    health(): {
+        ok: true;
+        keyConfigured: boolean;
+        provider: string | null;
+        model: string;
+    };
     models(): {
         models: ChatModelInfo[];
         defaultModel: string | null;
@@ -235,12 +241,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
     const now = deps.now ?? Date.now;
     const apiUrl = (deps.apiUrl?.trim() || DEFAULT_API_URL).replace(/\/+$/, "");
     let geoLookup: IpCityLookup | null = null;
-    const models = withDefaultModel(
-        deps.chatModels && deps.chatModels.length > 0
-            ? deps.chatModels
-            : resolveChatModels(),
-        deps.defaultModel,
-    );
+    const models = withDefaultModel(deps.chatModels ?? [], deps.defaultModel);
     const defaultModel = resolveDefaultModel(models, deps.defaultModel);
     const store = createMemoryCounterStore({ now });
     const chatMinute = createWindowLimiter(store, {
@@ -348,6 +349,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
             const detail = await readUpstreamErrorDetail(upstream);
             log.error("upstream error", {
                 status: upstream.status,
+                provider: deps.provider?.id,
                 ...(detail !== "" ? { detail } : {}),
             });
             if (upstream.status === 429) {
@@ -396,6 +398,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
             return {
                 ok: true,
                 keyConfigured: Boolean(deps.apiKey.trim()),
+                provider: deps.provider?.id ?? null,
                 model: defaultModel ?? "",
             };
         },
