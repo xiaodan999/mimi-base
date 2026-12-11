@@ -25,7 +25,7 @@ import {
 import type { AuthUser } from "../http/auth";
 import { applyCors } from "../http/cors";
 import { HttpError } from "../http/errors";
-import { logger } from "../http/logger";
+import { type Logger, logger } from "../http/logger";
 import {
     createDailyQuota,
     createMemoryCounterStore,
@@ -62,6 +62,9 @@ const RATE_MAX = 20;
 const TOOLS_RATE_MAX = 30;
 const TOOLS_DAILY_LIMIT = 200;
 const CONNECT_TIMEOUT_MS = 30_000;
+/** Only the head of an error body is read; the rest may be a huge HTML page. */
+const MAX_UPSTREAM_ERROR_BYTES = 8 * 1024;
+const MAX_UPSTREAM_ERROR_CHARS = 300;
 
 const CHAT_RATE_MESSAGE = "请求太频繁了，歇一会儿再试";
 const CHAT_DAILY_MESSAGE = "今天的 AI 次数用完了，明天再试";
@@ -102,6 +105,8 @@ export type AiRelayDeps = {
     /** Injectable for tests. */
     fetch?: typeof fetch;
     now?: () => number;
+    /** Injectable for tests; defaults to the process logger. */
+    logger?: Logger;
     /**
      * OpenAI-compatible API base, before `/chat/completions`. Defaults to
      * OpenCode Go; set `AI_API_URL` to point it elsewhere (see config.ts).
@@ -172,6 +177,59 @@ function streamResponse(
     return new Response(body, { status, headers });
 }
 
+/**
+ * One line of provider-side detail for the server log. The body is bounded (an
+ * error page can be large) and key-shaped strings are redacted; the caller
+ * must never return it to the browser.
+ */
+async function readUpstreamErrorDetail(upstream: Response): Promise<string> {
+    if (!upstream.body) return "";
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let raw = "";
+    let bytes = 0;
+    try {
+        while (bytes < MAX_UPSTREAM_ERROR_BYTES) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            bytes += value.byteLength;
+            raw += decoder.decode(value, { stream: true });
+        }
+    } catch {
+        // A broken body still leaves what was read; logging must not throw.
+    } finally {
+        void reader.cancel().catch(() => {});
+    }
+    raw += decoder.decode();
+
+    let message = raw;
+    try {
+        const parsed = JSON.parse(raw) as {
+            error?: { message?: unknown } | string;
+            message?: unknown;
+        };
+        const candidate =
+            typeof parsed.error === "string"
+                ? parsed.error
+                : typeof parsed.error?.message === "string"
+                  ? parsed.error.message
+                  : typeof parsed.message === "string"
+                    ? parsed.message
+                    : "";
+        if (candidate !== "") message = candidate;
+    } catch {
+        // Not JSON (e.g. an HTML error page): keep the clipped text.
+    }
+
+    return message
+        .replace(/[\u0000-\u001f\u007f]+/g, " ")
+        .replace(/\bsk-[A-Za-z0-9_-]{4,}/gi, "sk-[redacted]")
+        .replace(/\bbearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [redacted]")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, MAX_UPSTREAM_ERROR_CHARS);
+}
+
 /** Build the relay with its own auth-independent rate-limit buckets. */
 export function createAiRelay(deps: AiRelayDeps): AiRelay {
     const fetchImpl = deps.fetch ?? fetch;
@@ -221,7 +279,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
         fetch: deps.fetch,
         now,
     });
-    const log = logger.child("ai-relay");
+    const log = (deps.logger ?? logger).child("ai-relay");
 
     async function chatUpstream(
         request: Request,
@@ -286,9 +344,14 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
 
         if (!upstream.ok) {
             request.signal?.removeEventListener("abort", onClientAbort);
-            // Never echo the upstream body: it may contain provider-side
-            // details or fragments of the Authorization header.
-            log.error("upstream error", { status: upstream.status });
+            // The provider's own reason (e.g. "Model Not Exist") goes to the
+            // operator log only; the client gets a fixed message because an
+            // upstream body may quote request internals.
+            const detail = await readUpstreamErrorDetail(upstream);
+            log.error("upstream error", {
+                status: upstream.status,
+                ...(detail !== "" ? { detail } : {}),
+            });
             if (upstream.status === 429) {
                 throw new HttpError(429, "AI 服务忙或额度用完了，稍后再试", {
                     code: "upstream_rate_limited",

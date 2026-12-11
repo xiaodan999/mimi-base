@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { createApp } from "../app";
+import { createLogger } from "../http/logger";
 import { AI_CHAT_PATH, AI_HEALTH_PATH } from "../routes/ai";
 import { apiRequest, authHeader, json } from "../test-helpers";
 import type { AiRelayDeps } from "./relay";
@@ -69,6 +70,31 @@ function upstreamCall(calls: Call[]): Call {
     const call = calls.find((item) => item.url === UPSTREAM);
     if (!call) throw new Error("upstream was not called");
     return call;
+}
+
+/** App whose upstream answers with `upstream()` and whose log lines are kept. */
+function appWithUpstream(upstream: () => Response, lines: string[]) {
+    const fetchImpl = (async (input: RequestInfo | URL) => {
+        if (String(input).endsWith("/auth-refresh")) {
+            return json({ record: { id: "user-1" } });
+        }
+        return upstream();
+    }) as typeof fetch;
+    return createApp({
+        pbBaseUrl: PB_BASE,
+        fetch: fetchImpl,
+        ai: {
+            pbBaseUrl: PB_BASE,
+            apiKey: "server-key",
+            model: "deepseek-v4.1-flash",
+            dailyLimit: 0,
+            fetch: fetchImpl,
+            logger: createLogger({
+                level: "error",
+                sink: (line) => lines.push(line),
+            }),
+        },
+    });
 }
 
 describe("routing", () => {
@@ -255,6 +281,34 @@ describe("request forwarding", () => {
         expect(res.status).toBe(502);
         const text = await res.text();
         expect(text).not.toContain("secret upstream detail");
+    });
+
+    test("upstream 400 detail reaches the server log, not the client", async () => {
+        const lines: string[] = [];
+        const app = appWithUpstream(
+            () => json({ error: { message: "Model Not Exist" } }, 400),
+            lines,
+        );
+        const res = await app.handle(chatRequest());
+        expect(res.status).toBe(400);
+        expect(await res.text()).not.toContain("Model Not Exist");
+        expect(lines.join("\n")).toContain("Model Not Exist");
+    });
+
+    test("upstream error detail is clipped and redacted", async () => {
+        const lines: string[] = [];
+        const message = `bad sk-secretvalue1234 Bearer abcdefghijklmnop ${"x".repeat(1000)}`;
+        const app = appWithUpstream(
+            () => json({ error: { message } }, 500),
+            lines,
+        );
+        expect((await app.handle(chatRequest())).status).toBe(502);
+        const logged = lines.join("\n");
+        expect(logged).toContain("sk-[redacted]");
+        expect(logged).toContain("Bearer [redacted]");
+        expect(logged).not.toContain("sk-secretvalue1234");
+        expect(logged).not.toContain("abcdefghijklmnop");
+        expect(logged).not.toContain("x".repeat(400));
     });
 });
 

@@ -57,6 +57,35 @@ const CATALOG: readonly ChatModelInfo[] = [
     },
 ];
 
+/**
+ * Models an operator can enable through `AI_CHAT_MODELS` when `AI_API_URL`
+ * points at the provider directly. They are not part of the default catalog
+ * (that one describes the OpenCode Go deployment), but unlike an arbitrary id
+ * they keep real capabilities: provider label, vision and the thinking levels
+ * the provider accepts. `deepseek-v4-pro` is text-only; `deepseek-flash`
+ * accepts images. Both expose low/high/max effort.
+ */
+const PROVIDER_CATALOG: readonly ChatModelInfo[] = [
+    {
+        id: "deepseek-flash",
+        label: "DeepSeek Flash",
+        vision: true,
+        tools: true,
+        reasoning: true,
+        thinkingLevels: ["low", "high", "max"],
+        contextWindow: 1_000_000,
+    },
+    {
+        id: "deepseek-v4-pro",
+        label: "DeepSeek V4 Pro",
+        vision: false,
+        tools: true,
+        reasoning: true,
+        thinkingLevels: ["low", "high", "max"],
+        contextWindow: 1_000_000,
+    },
+];
+
 /** Ids are opaque strings; trim only, so odd-but-valid ids survive. */
 export function normalizeModelId(value: unknown): string {
     return typeof value === "string" ? value.trim().slice(0, 64) : "";
@@ -71,10 +100,11 @@ export function normalizeThinkingLevel(value: unknown): ChatThinkingLevel | "" {
 }
 
 /**
- * Build the enabled list. With no `AI_CHAT_MODELS`, the three catalog
- * models are exposed. With the env set, only those ids are exposed; an id the
- * catalog does not know gets conservative flags (text-only, tools,
- * reasoning, no effort control) and its id as the label.
+ * Build the enabled list. With no `AI_CHAT_MODELS`, the three default catalog
+ * models are exposed. With the env set, only those ids are exposed; a known
+ * provider model (see `PROVIDER_CATALOG`) keeps its real capabilities, while
+ * any other id gets conservative flags (text-only, tools, reasoning, no effort
+ * control) and its id as the label.
  */
 export function resolveChatModels(rawAllowlist?: string): ChatModelInfo[] {
     const ids = (rawAllowlist ?? "")
@@ -89,7 +119,9 @@ export function resolveChatModels(rawAllowlist?: string): ChatModelInfo[] {
     for (const id of ids) {
         if (seen.has(id)) continue;
         seen.add(id);
-        const known = CATALOG.find((model) => model.id === id);
+        const known =
+            CATALOG.find((model) => model.id === id) ??
+            PROVIDER_CATALOG.find((model) => model.id === id);
         models.push(
             known ?? {
                 id,

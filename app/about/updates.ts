@@ -43,6 +43,15 @@ export type Update = {
 
 export const UPDATES: Update[] = [
     {
+        date: "2026-12-11",
+        title: "聊天支持 DeepSeek",
+        summary: "换成 DeepSeek 后，聊天仍能发图片、调思考强度。",
+        links: [{ label: "去聊天", to: "/chat" }],
+        changed: [
+            "聊天白名单支持 DeepSeek 的模型：显示正式名称，DeepSeek Flash 能发图片，思考强度可选低、高、最高。",
+        ],
+    },
+    {
         date: "2026-12-02",
         title: "细节修正",
         summary: "按钮防重复点击，登录自动续期，更新提示更准确。",

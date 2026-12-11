@@ -77,6 +77,30 @@ describe("resolveChatModels", () => {
         ]);
     });
 
+    test("allowlisted provider models keep their real capabilities", () => {
+        const models = resolveChatModels("deepseek-flash,deepseek-v4-pro");
+        expect(models).toEqual([
+            {
+                id: "deepseek-flash",
+                label: "DeepSeek Flash",
+                vision: true,
+                tools: true,
+                reasoning: true,
+                thinkingLevels: ["low", "high", "max"],
+                contextWindow: 1_000_000,
+            },
+            {
+                id: "deepseek-v4-pro",
+                label: "DeepSeek V4 Pro",
+                vision: false,
+                tools: true,
+                reasoning: true,
+                thinkingLevels: ["low", "high", "max"],
+                contextWindow: 1_000_000,
+            },
+        ]);
+    });
+
     test("duplicates in the env list are dropped", () => {
         const models = resolveChatModels("a,a,b");
         expect(models.map((model) => model.id)).toEqual(["a", "b"]);
