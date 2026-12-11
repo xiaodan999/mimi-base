@@ -21,6 +21,9 @@ export function jsonResponse(
     const pathname = new URL(request.url).pathname;
     const headers = new Headers({
         "content-type": "application/json; charset=utf-8",
+        // API payloads depend on runtime config (e.g. the active AI provider);
+        // never let a browser or proxy replay them after a deploy.
+        "cache-control": "no-store",
     });
     applyCors(pathname, headers);
     applyRequestId(request, headers);

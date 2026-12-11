@@ -88,7 +88,9 @@ function upstreamBody(calls: Call[]): Record<string, unknown> {
 describe("chat model allowlist", () => {
     test("GET /api/ai/models requires auth and returns the allowlist", async () => {
         const { app } = harness();
-        expect((await app.handle(request(AI_MODELS_PATH))).status).toBe(401);
+        const unauthorized = await app.handle(request(AI_MODELS_PATH));
+        expect(unauthorized.status).toBe(401);
+        expect(unauthorized.headers.get("cache-control")).toBe("no-store");
 
         const res = await app.handle(
             request(AI_MODELS_PATH, {
@@ -96,6 +98,7 @@ describe("chat model allowlist", () => {
             }),
         );
         expect(res.status).toBe(200);
+        expect(res.headers.get("cache-control")).toBe("no-store");
         expect(await res.json()).toEqual({
             models: MODELS,
             defaultModel: "test/text-model",

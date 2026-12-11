@@ -158,6 +158,8 @@ describe("routing", () => {
             new Request(`http://relay.test${AI_HEALTH_PATH}`),
         );
         expect(res.status).toBe(200);
+        // Runtime config can change under a running proxy; never cache it.
+        expect(res.headers.get("cache-control")).toBe("no-store");
         expect(await res.json()).toEqual({
             ok: true,
             keyConfigured: true,
