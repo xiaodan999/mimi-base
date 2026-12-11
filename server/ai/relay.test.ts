@@ -260,7 +260,9 @@ describe("request forwarding", () => {
         const body = JSON.parse(
             String(upstreamCall(calls).init?.body),
         ) as Record<string, unknown>;
-        expect(body.model).toBe("opencode/deepseek-v4.1-flash");
+        // Direct providers only know their local ids (`deepseek-flash`);
+        // the qualified id stays in the response for cache/usage keys.
+        expect(body.model).toBe("deepseek-v4.1-flash");
         expect(body.max_tokens).toBe(8192);
         expect(res.headers.get("x-ai-model")).toBe(
             "opencode/deepseek-v4.1-flash",
@@ -298,7 +300,7 @@ describe("request forwarding", () => {
         const body = JSON.parse(
             String(upstreamCall(calls).init?.body),
         ) as Record<string, unknown>;
-        expect(body.model).toBe("opencode/glm-5.3-flash");
+        expect(body.model).toBe("glm-5.3-flash");
         expect(res.headers.get("x-ai-model")).toBe("opencode/glm-5.3-flash");
     });
 
@@ -316,7 +318,7 @@ describe("request forwarding", () => {
         const body = JSON.parse(
             String(upstreamCall(calls).init?.body),
         ) as Record<string, unknown>;
-        expect(body.model).toBe("opencode/glm-5.3-flash");
+        expect(body.model).toBe("glm-5.3-flash");
         expect(res.headers.get("x-ai-model")).toBe("opencode/glm-5.3-flash");
     });
 

@@ -116,17 +116,21 @@ describe("chat model allowlist", () => {
             }),
         );
         expect(res.status).toBe(200);
-        expect(upstreamBody(calls).model).toBe("test/vision-model");
+        // Upstreams take the local id; the client keeps the qualified one.
+        expect(upstreamBody(calls).model).toBe("vision-model");
+        expect(res.headers.get("x-ai-model")).toBe("test/vision-model");
     });
 
     test("chat falls back to the default when model is omitted", async () => {
         const { app, calls } = harness();
-        await app.handle(
+        const res = await app.handle(
             chatRequest(AI_CHAT_COMPLETIONS_PATH, {
                 messages: [{ role: "user", content: "hi" }],
             }),
         );
-        expect(upstreamBody(calls).model).toBe("test/text-model");
+        expect(res.status).toBe(200);
+        expect(upstreamBody(calls).model).toBe("text-model");
+        expect(res.headers.get("x-ai-model")).toBe("test/text-model");
     });
 
     test("chat rejects an unknown model id without calling upstream", async () => {

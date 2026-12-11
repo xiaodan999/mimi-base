@@ -43,6 +43,7 @@ import {
     type ChatModelInfo,
     findChatModel,
     hasImagePart,
+    localModelId,
     normalizeModelId,
     normalizeThinkingLevel,
     resolveDefaultModel,
@@ -285,6 +286,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
         request: Request,
         body: Record<string, unknown>,
         key: string,
+        responseModel: string,
     ): Promise<Response> {
         const serialized = JSON.stringify(body);
         if (new TextEncoder().encode(serialized).byteLength > MAX_BODY_BYTES) {
@@ -390,7 +392,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
             upstream.body,
             upstream.status,
             contentType,
-            typeof body.model === "string" ? body.model : "",
+            responseModel,
         );
     }
 
@@ -486,8 +488,15 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
                 }
             }
 
+            // The API speaks `provider/model`; providers take their local id
+            // (DeepSeek rejects `deepseek/deepseek-flash`). Keep the qualified
+            // one for X-AI-Model so clients key caches per provider.
+            const responseModel =
+                typeof body.model === "string" ? body.model : "";
+            body.model = localModelId(responseModel);
+
             enforce(chatDaily, auth.uid, CHAT_DAILY_MESSAGE);
-            return chatUpstream(request, body, key);
+            return chatUpstream(request, body, key, responseModel);
         },
 
         async sandbox(request, auth, rawBody) {
