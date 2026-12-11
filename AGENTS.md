@@ -532,9 +532,10 @@ Bun cache. `install:server` does the same for `server/package.json`. Re-check
   quotas (`AI_API_KEY`, `AI_PROVIDER`, `AI_DEFAULT_MODEL`,
   `AI_DAILY_REQUESTS_PER_USER`) come from `.env.app`
   (dev: `.env`) and never reach the browser, PocketBase or logs.
-  There is no per-deployment base or allowlist override: point a provider's
-  `baseUrl` at the local emulator for no-cost tests (`bunx emulate --service
-ai`, `http://127.0.0.1:4000/v1`, any `AI_API_KEY`). Only notification/budget
+  There is no per-deployment base or allowlist override. No-cost local tests
+  select the dev-only `emulate` provider (`AI_PROVIDER=emulate`, available only
+  when `MIMI_DEV=1`; run `bunx emulate --service ai`, any `AI_API_KEY`). Only
+  notification/budget
   prefs live in
   `localStorage` (`mimi:ai:v1`);
   old saved API keys are scrubbed on load. Generated content is cached under

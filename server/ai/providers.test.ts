@@ -23,6 +23,34 @@ describe("provider tables", () => {
         expect(findProvider(" DeepSeek ")?.id).toBe("deepseek");
         expect(findProvider("nope")).toBeUndefined();
     });
+
+    test("ships only the real providers", () => {
+        expect(PROVIDERS.map((provider) => provider.id)).toEqual([
+            "opencode",
+            "deepseek",
+        ]);
+        expect(findProvider("emulate")).toBeUndefined();
+    });
+
+    test("emulate is available only when dev is allowed", () => {
+        expect(findProvider("emulate", true)?.baseUrl).toBe(
+            "http://127.0.0.1:4000/v1",
+        );
+        const policy = resolveAiPolicy({
+            provider: "emulate",
+            includeDev: true,
+        });
+        expect(policy.provider.id).toBe("emulate");
+        expect(policy.defaultModel).toBe("emulate/deepseek-v4.1-flash");
+        expect(policy.models).toHaveLength(3);
+        expect(policy.warnings).toEqual([]);
+    });
+
+    test("emulate outside dev warns with the MIMI_DEV hint", () => {
+        const policy = resolveAiPolicy({ provider: "emulate" });
+        expect(policy.provider.id).toBe("opencode");
+        expect(policy.warnings[0]).toContain("MIMI_DEV=1");
+    });
 });
 
 describe("resolveAiPolicy", () => {

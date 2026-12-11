@@ -22,6 +22,7 @@ await sandbox.ensure();
 const aiPolicy = resolveAiPolicy({
     provider: config.ai.provider,
     defaultModel: config.ai.defaultModel,
+    includeDev: isDev,
 });
 const aiLog = logger.child("ai");
 for (const warning of aiPolicy.warnings) aiLog.warn(warning);

@@ -163,9 +163,9 @@ MIMI_DEV_LOWMEM=1
 `opencode/deepseek-v4.1-flash`、`deepseek/deepseek-flash`，所以两家同名的
 模型不会混淆。
 
-不想花 AI 额度时，起本地模拟器 `bunx emulate --service ai`，再把
-`server/ai/providers.ts` 里对应服务商的 `baseUrl` 临时指到
-`http://127.0.0.1:4000/v1`（模拟器不校验 Key，`AI_API_KEY` 填什么都行）。
+不想花 AI 额度时，起本地模拟器 `bunx emulate --service ai`，然后在 `.env` 里设
+`AI_PROVIDER=emulate`、`AI_API_KEY=test`。`emulate` 只在 `MIMI_DEV=1` 时可选，
+`dev:all` / `dev:backend` 已经开启，生产环境选不到它。
 
 分开启动时，`bun run dev:frontend` 默认代理到 8090（PocketBase）和 9001（API）；
 后端换了端口就加 `PB_PORT=8091 API_PORT=9002 bun run dev:frontend`。

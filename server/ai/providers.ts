@@ -39,6 +39,11 @@ export type AiPolicyConfig = {
     provider?: string;
     /** `AI_DEFAULT_MODEL`; provider-local or `provider/model`. Empty = first. */
     defaultModel?: string;
+    /**
+     * Expose the dev-only `emulate` provider (`MIMI_DEV=1`). Production leaves
+     * this off so a typo cannot point the relay at localhost.
+     */
+    includeDev?: boolean;
 };
 
 export type AiPolicy = {
@@ -114,16 +119,39 @@ const DEEPSEEK: AiProvider = {
 
 export const PROVIDERS: readonly AiProvider[] = [OPENCODE, DEEPSEEK];
 
+/**
+ * Dev-only: points at `bunx emulate --service ai` and reuses the OpenCode
+ * catalog, since the emulator accepts any model id. Selectable only with
+ * `MIMI_DEV=1` (see `includeDev`), so a deploy never resolves localhost by
+ * accident.
+ */
+const EMULATE: AiProvider = {
+    id: "emulate",
+    label: "Local emulator",
+    baseUrl: "http://127.0.0.1:4000/v1",
+    models: OPENCODE.models,
+};
+
 export const DEFAULT_PROVIDER_ID = OPENCODE.id;
 
-export function findProvider(raw: unknown): AiProvider | undefined {
+/** Providers the deployment may select; `emulate` is dev-only. */
+export function availableProviders(includeDev = false): readonly AiProvider[] {
+    return includeDev ? [...PROVIDERS, EMULATE] : PROVIDERS;
+}
+
+export function findProvider(
+    raw: unknown,
+    includeDev = false,
+): AiProvider | undefined {
     const id = normalizeModelId(raw).toLowerCase();
-    return PROVIDERS.find((provider) => provider.id === id);
+    return availableProviders(includeDev).find(
+        (provider) => provider.id === id,
+    );
 }
 
 // A broken table is a code bug: fail fast instead of emitting an id that
 // PocketBase would reject.
-for (const provider of PROVIDERS) {
+for (const provider of [...PROVIDERS, EMULATE]) {
     if (!PROVIDER_ID_PATTERN.test(provider.id)) {
         throw new Error(`invalid AI provider id: ${provider.id}`);
     }
@@ -166,12 +194,17 @@ function fits(id: string): boolean {
 /** Resolve `AI_PROVIDER` + `AI_DEFAULT_MODEL` into the deployment's policy. */
 export function resolveAiPolicy(input: AiPolicyConfig = {}): AiPolicy {
     const warnings: string[] = [];
+    const includeDev = input.includeDev === true;
 
     const requested = normalizeModelId(input.provider).toLowerCase();
-    let provider = findProvider(requested || DEFAULT_PROVIDER_ID);
+    let provider = findProvider(requested || DEFAULT_PROVIDER_ID, includeDev);
     if (!provider) {
+        const hint =
+            requested === EMULATE.id && !includeDev
+                ? " (dev-only; set MIMI_DEV=1)"
+                : "";
         warnings.push(
-            `AI_PROVIDER "${requested}" is not defined in server/ai/providers.ts; using "${DEFAULT_PROVIDER_ID}"`,
+            `AI_PROVIDER "${requested}" is not available${hint}; using "${DEFAULT_PROVIDER_ID}"`,
         );
         provider = findProvider(DEFAULT_PROVIDER_ID) as AiProvider;
     }

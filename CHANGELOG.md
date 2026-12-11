@@ -15,6 +15,7 @@
 - `AI_DEFAULT_MODEL` 总会加入 `/api/ai/models`，成功响应带 `X-AI-Model`，前端缓存和花费估算据此对齐（不再写死模型常量）。
 - 模型改为 `provider/model` 标识，内置 opencode / deepseek 服务商表（`server/ai/providers.ts`）；`AI_PROVIDER` 选一个部署的服务商，换服务商只改环境变量。旧的无前缀 id 仍被接受，旧会话在打开时升级为带前缀的 id。
 - 移除 `AI_CHAT_MODELS` / `AI_API_URL`：`/chat` 列表固定为当前服务商的目录，上游地址也由服务商表决定；`AI_DEFAULT_MODEL` 只接受表里的 id，写错会回退到第一个并打日志。
+- 新增开发用 `emulate` 服务商：`MIMI_DEV=1` 时设 `AI_PROVIDER=emulate` 即指向本机 `bunx emulate --service ai`，不用再临时改服务商表；生产环境选不到它。
 
 ## 2026-12-02
 
