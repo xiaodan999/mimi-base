@@ -31,7 +31,7 @@ function aiDeps() {
     return {
         pbBaseUrl: PB_BASE,
         apiKey: "server-key",
-        model: "deepseek-v4.1-flash",
+        defaultModel: "deepseek-v4.1-flash",
         dailyLimit: 0,
         fetch: pbFetch(),
     };
@@ -268,7 +268,7 @@ describe("app wiring", () => {
             ai: {
                 pbBaseUrl: PB_BASE,
                 apiKey: "server-key",
-                model: "deepseek-v4.1-flash",
+                defaultModel: "deepseek-v4.1-flash",
                 dailyLimit: 0,
                 fetch: fetchImpl,
             },

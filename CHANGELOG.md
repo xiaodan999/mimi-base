@@ -11,6 +11,8 @@
 ### 变更
 
 - 聊天模型白名单认识 DeepSeek 直连的 `deepseek-flash` / `deepseek-v4-pro`：保留正式名称、图片能力（Flash）和 low/high/max 思考强度，不再按纯文本模型处理。
+- AI 接口统一为 `POST /api/ai/chat/completions`：不传 `model` 的功能调用由服务端注入 `AI_MODEL`，传了则仍走白名单与能力校验；旧路径和 `AI_CHAT_MODEL_DEFAULT` 移除。
+- `AI_MODEL` 总会加入 `/api/ai/models`，成功响应带 `X-AI-Model`，前端缓存和花费估算据此对齐（不再写死模型常量）。
 
 ## 2026-12-02
 

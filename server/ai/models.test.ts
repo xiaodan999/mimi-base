@@ -5,8 +5,9 @@ import {
     hasImagePart,
     normalizeModelId,
     normalizeThinkingLevel,
-    pickDefaultChatModel,
     resolveChatModels,
+    resolveDefaultModel,
+    withDefaultModel,
 } from "./models";
 
 describe("resolveChatModels", () => {
@@ -109,23 +110,62 @@ describe("resolveChatModels", () => {
     test("an empty allowlist exposes the catalog", () => {
         const models = resolveChatModels(" , ");
         expect(models).toHaveLength(3);
-        expect(pickDefaultChatModel([], "x")).toBeNull();
+        expect(resolveDefaultModel([], "x")).toBeNull();
+    });
+
+    test("appends the site default when the allowlist omits it", () => {
+        const models = resolveChatModels("glm-5.3-flash", "deepseek-flash");
+        expect(models.map((model) => model.id)).toEqual([
+            "glm-5.3-flash",
+            "deepseek-flash",
+        ]);
+        // The appended provider id keeps its real capabilities.
+        expect(models[1]).toMatchObject({
+            label: "DeepSeek Flash",
+            vision: true,
+            thinkingLevels: ["low", "high", "max"],
+        });
+    });
+
+    test("appends the default even when no allowlist is set", () => {
+        const models = resolveChatModels(undefined, "custom-model");
+        expect(models.map((model) => model.id)).toEqual([
+            "deepseek-v4.1-flash",
+            "glm-5.3-flash",
+            "mimo-v2.6-flash",
+            "custom-model",
+        ]);
+        expect(models[3]).toMatchObject({
+            id: "custom-model",
+            label: "custom-model",
+            vision: false,
+        });
+    });
+
+    test("withDefaultModel leaves an already present default alone", () => {
+        const models = resolveChatModels();
+        expect(withDefaultModel(models, "glm-5.3-flash")).toEqual(models);
+        expect(withDefaultModel(models, "")).toEqual(models);
     });
 });
 
-describe("pickDefaultChatModel", () => {
+describe("resolveDefaultModel", () => {
     const models = resolveChatModels();
 
     test("prefers the configured default", () => {
-        expect(pickDefaultChatModel(models, "glm-5.3-flash")).toBe(
+        expect(resolveDefaultModel(models, "glm-5.3-flash")).toBe(
             "glm-5.3-flash",
         );
     });
 
     test("falls back to the first allowed model", () => {
-        expect(pickDefaultChatModel(models, "not-allowed")).toBe(
+        expect(resolveDefaultModel(models, "not-allowed")).toBe(
             "deepseek-v4.1-flash",
         );
+    });
+
+    test("returns null only for an empty list", () => {
+        expect(resolveDefaultModel([], "glm-5.3-flash")).toBeNull();
     });
 });
 

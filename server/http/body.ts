@@ -78,7 +78,6 @@ export function bodyRuleFor(method: string, pathname: string): BodyRule | null {
     if (method.toUpperCase() !== "POST") return null;
     switch (pathname) {
         case "/api/ai/chat/completions":
-        case "/api/ai/opencode/v1/chat/completions":
             return CHAT_RULE;
         case "/api/ai/sandbox":
             return SANDBOX_RULE;

@@ -170,7 +170,10 @@ AI_API_URL=http://127.0.0.1:4000/v1
 
 `AI_API_URL` 是上游基础地址，中转会自己拼 `/chat/completions`；不设时仍用
 OpenCode Go。换成别的 OpenAI 兼容服务商时，改 `AI_API_KEY`、`AI_API_URL`
-和 `AI_MODEL` 即可。
+和 `AI_MODEL` 即可：未指定模型的调用（记账、文案、周报等）都用这个默认
+模型，新聊天也从它开始。`AI_CHAT_MODELS` 只用来增减 `/chat` 里可选的模型，
+`AI_MODEL` 总会被加进列表；换服务商后建议同时设置，避免旧目录里的模型
+仍出现在选择器里。
 
 分开启动时，`bun run dev:frontend` 默认代理到 8090（PocketBase）和 9001（API）；
 后端换了端口就加 `PB_PORT=8091 API_PORT=9002 bun run dev:frontend`。

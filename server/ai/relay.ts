@@ -1,11 +1,16 @@
 /**
- * Streaming relay for the site's OpenCode Go key.
+ * Streaming relay for the site's OpenAI-compatible upstream (OpenCode Go by
+ * default).
  *
  * The browser never sees an API key: the root guard authenticates the caller
- * with its PocketBase token, and this module forwards the OpenAI-compatible
- * request to the configured upstream (OpenCode Go by default) with the server
- * key. The upstream body is piped back as a ReadableStream, so SSE reaches
- * the client token by token.
+ * with its PocketBase token, and this module forwards the request upstream with
+ * the server key. The upstream body is piped back as a ReadableStream, so SSE
+ * reaches the client token by token.
+ *
+ * One endpoint serves feature calls and `/chat` alike. A request may name a
+ * model (must be on the server allowlist and is capability-checked); when it
+ * omits one, the relay injects the site default (`AI_MODEL`), so callers never
+ * have to know the deployment's model.
  *
  * This module is transport-only: auth, body caps and CORS live in
  * `server/http/*` and the routes in `server/routes/ai.ts`. The relay is
@@ -40,8 +45,9 @@ import {
     hasImagePart,
     normalizeModelId,
     normalizeThinkingLevel,
-    pickDefaultChatModel,
     resolveChatModels,
+    resolveDefaultModel,
+    withDefaultModel,
 } from "./models";
 import { type AiToolsService, createAiToolsService } from "./tools";
 
@@ -81,17 +87,15 @@ export type SandboxService = {
 export type AiRelayDeps = {
     /** PocketBase base URL (loopback in dev, mimi-pb in compose). */
     pbBaseUrl: string;
-    /** Server-held OpenCode Go key. Empty disables chat (health stays up). */
+    /** Server-held key. Empty disables chat (health stays up). */
     apiKey: string;
-    /** Model forced on every legacy request (`/api/ai/opencode/v1/...`). */
-    model: string;
+    /** Site default model (`AI_MODEL`); injected when a request omits one. */
+    defaultModel: string;
     /**
-     * Models the general chat may pick from. Omit to use the built-in
-     * catalog; `model` only selects the default when it is in the list.
+     * Optional model allowlist. The default is always included; omitted
+     * entries fall back to the built-in catalog (see models.ts).
      */
     chatModels?: ChatModelInfo[];
-    /** Chat model used when a request leaves `model` empty. */
-    defaultChatModel?: string;
     /** Per-user daily request cap for the shared key; 0 = unlimited. */
     dailyLimit: number;
     /** Server-side code sandbox; omitted in focused tests. */
@@ -114,8 +118,6 @@ export type AiRelayDeps = {
     apiUrl?: string;
 };
 
-export type AiChatMode = "legacy" | "chat";
-
 export type AiRelay = {
     health(): { ok: true; keyConfigured: boolean; model: string };
     models(): {
@@ -123,12 +125,7 @@ export type AiRelay = {
         defaultModel: string | null;
         keyConfigured: boolean;
     };
-    chat(
-        request: Request,
-        auth: AuthUser,
-        body: unknown,
-        mode: AiChatMode,
-    ): Promise<Response>;
+    chat(request: Request, auth: AuthUser, body: unknown): Promise<Response>;
     sandbox(request: Request, auth: AuthUser, body: unknown): Promise<Response>;
     tools(
         request: Request,
@@ -166,12 +163,14 @@ function streamResponse(
     body: ReadableStream<Uint8Array>,
     status: number,
     contentType: string,
+    aiModel: string,
 ): Response {
     const headers = new Headers({
         "Content-Type": contentType,
         "Cache-Control": "no-cache, no-transform",
         "X-Accel-Buffering": "no",
     });
+    if (aiModel !== "") headers.set("X-AI-Model", aiModel);
     applyCors(new URL(request.url).pathname, headers);
     applyRequestId(request, headers);
     return new Response(body, { status, headers });
@@ -236,14 +235,13 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
     const now = deps.now ?? Date.now;
     const apiUrl = (deps.apiUrl?.trim() || DEFAULT_API_URL).replace(/\/+$/, "");
     let geoLookup: IpCityLookup | null = null;
-    const chatModels =
+    const models = withDefaultModel(
         deps.chatModels && deps.chatModels.length > 0
             ? deps.chatModels
-            : resolveChatModels();
-    const defaultChatModel = pickDefaultChatModel(
-        chatModels,
-        deps.defaultChatModel?.trim() || deps.model,
+            : resolveChatModels(),
+        deps.defaultModel,
     );
+    const defaultModel = resolveDefaultModel(models, deps.defaultModel);
     const store = createMemoryCounterStore({ now });
     const chatMinute = createWindowLimiter(store, {
         name: "ai-chat-minute",
@@ -389,6 +387,7 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
             upstream.body,
             upstream.status,
             contentType,
+            typeof body.model === "string" ? body.model : "",
         );
     }
 
@@ -397,19 +396,19 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
             return {
                 ok: true,
                 keyConfigured: Boolean(deps.apiKey.trim()),
-                model: deps.model,
+                model: defaultModel ?? "",
             };
         },
 
         models() {
             return {
-                models: chatModels,
-                defaultModel: defaultChatModel,
+                models,
+                defaultModel,
                 keyConfigured: Boolean(deps.apiKey.trim()),
             };
         },
 
-        async chat(request, auth, rawBody, mode) {
+        async chat(request, auth, rawBody) {
             enforce(chatMinute, auth.uid, CHAT_RATE_MESSAGE);
 
             const key = deps.apiKey.trim();
@@ -423,22 +422,26 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
 
             const body = asRecord(rawBody);
 
-            if (mode === "chat") {
-                const requested = normalizeModelId(body.model);
-                const info = requested
-                    ? findChatModel(chatModels, requested)
-                    : findChatModel(chatModels, defaultChatModel ?? "");
-                if (requested && !info) {
+            const requested = normalizeModelId(body.model);
+            if (requested === "") {
+                // Feature calls do not pick a model: the operator-chosen
+                // default is trusted and injected as-is.
+                if (!defaultModel) {
+                    throw new HttpError(503, "站点还没有配置可用的聊天模型", {
+                        code: "no_chat_model",
+                    });
+                }
+                body.model = defaultModel;
+            } else {
+                // An explicit id is a user choice: enforce the allowlist and
+                // the model's advertised capabilities.
+                const info = findChatModel(models, requested);
+                if (!info) {
                     // The server owns the allowlist: an unknown id is a
                     // client bug or an attempt to spend the shared key on
                     // another model.
                     throw new HttpError(400, `不支持的模型：${requested}`, {
                         code: "unknown_model",
-                    });
-                }
-                if (!info) {
-                    throw new HttpError(503, "站点还没有配置可用的聊天模型", {
-                        code: "no_chat_model",
                     });
                 }
                 body.model = info.id;
@@ -470,9 +473,6 @@ export function createAiRelay(deps: AiRelayDeps): AiRelay {
                 } else {
                     delete body.reasoning_effort;
                 }
-            } else {
-                // Legacy features get one fixed model; they cannot pick one.
-                body.model = deps.model;
             }
 
             for (const field of ["max_tokens", "max_completion_tokens"]) {

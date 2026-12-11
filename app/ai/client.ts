@@ -3,14 +3,14 @@ import { z } from "zod";
 import { parseApiError } from "@/lib/contracts/api";
 
 import { type AiSettings, getAiSessionId } from "./config";
-import { AI_MODEL } from "./constants";
 import { getAiRelayBaseUrl } from "./endpoint";
+import { getAiModel, rememberAiModel } from "./model";
 import { getAiAuthToken } from "./pb-token";
 import { type AiUsage, isOverBudget, recordUsage } from "./usage";
 
 /*
  * 站点统一提供 AI：浏览器只带自己的 PocketBase 令牌调用 `/ai` 中转，
- * API Key 永远留在服务端（server/ai-relay.ts）。这里不再保存或发送
+ * API Key 永远留在服务端（server/ai/relay.ts）。这里不再保存或发送
  * 任何用户 Key，也不再支持自定义服务商地址。
  */
 
@@ -319,8 +319,9 @@ type Performed = {
 };
 
 function buildPayload(messages: AiMessage[], options: RequestOptions): string {
+    // No `model`: the relay injects the site default, so feature code never
+    // has to know which model this deployment uses.
     const body: Record<string, unknown> = {
-        model: AI_MODEL,
         messages,
         stream: options.stream,
         temperature: options.temperature,
@@ -356,7 +357,10 @@ async function performRequest(
         const res = await requestWithRetry(url, makeInit, ctx);
         // 响应头已到：后面的时间交给读响应体的调用方按需重新计时。
         ctx.arm(0);
-        return { res, model: AI_MODEL, ctx };
+        // 服务端把实际使用的模型带回来；记下来给缓存信封和花费估算用。
+        const model = res.headers.get("x-ai-model")?.trim() ?? "";
+        if (model) rememberAiModel(model);
+        return { res, model: model || getAiModel(), ctx };
     } catch (error) {
         ctx.cleanup();
         throw classifyAbort(error, ctx.timedOut());
@@ -702,7 +706,6 @@ export async function testAiConnection(): Promise<void> {
             method: "POST",
             headers: headers(),
             body: JSON.stringify({
-                model: AI_MODEL,
                 messages: [{ role: "user", content: "只回复：ok" }],
                 stream: false,
                 max_tokens: 8,

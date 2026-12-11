@@ -10,7 +10,7 @@ import {
     sha256Sync,
     writeAiCache,
 } from "./cache";
-import { AI_MODEL } from "./constants";
+import { rememberAiModel, resetAiModel } from "./model";
 import { PROMPT_VERSION } from "./prompt-base";
 
 let store: Map<string, string>;
@@ -28,16 +28,18 @@ beforeEach(() => {
             return store.size;
         },
     };
+    resetAiModel();
 });
 
 describe("缓存信封", () => {
     test("写入后读出的是 data，且信封带版本 / 模型 / 提示词版本 / TTL", () => {
+        rememberAiModel("deepseek-flash");
         writeAiCache("k", { a: 1 });
         const raw = store.get("mimi:ai-cache:v1:k");
         expect(raw).toBeDefined();
         const env = JSON.parse(raw!);
         expect(env.v).toBe(1);
-        expect(env.model).toBe(AI_MODEL);
+        expect(env.model).toBe("deepseek-flash");
         expect(env.promptVersion).toBe(PROMPT_VERSION);
         expect(env.ttl).toBeGreaterThan(0);
         expect(env.createdAt).toBeGreaterThan(0);
@@ -55,12 +57,19 @@ describe("缓存信封", () => {
         expect(store.has("mimi:ai-cache:v1:expired")).toBe(false);
     });
 
-    test("信封里的模型和当前 AI_MODEL 不一致时作废", () => {
+    test("信封里的模型和当前默认模型不一致时作废", () => {
+        rememberAiModel("old-model");
+        writeAiCache("k", "v1");
+        rememberAiModel("new-model");
+        expect(readAiCache("k")).toBeNull();
+    });
+
+    test("默认模型未知时先不校验模型（升级过渡）", () => {
+        // resetAiModel 在 beforeEach 里跑过：还没有任何响应告诉客户端模型。
         writeAiCache("k", "v1");
         const env = JSON.parse(store.get("mimi:ai-cache:v1:k")!);
-        env.model = "another-model";
-        store.set("mimi:ai-cache:v1:k", JSON.stringify(env));
-        expect(readAiCache("k")).toBeNull();
+        expect(env.model).toBe("");
+        expect(readAiCache<string>("k")).toBe("v1");
     });
 
     test("改了 promptVersion 的信封作废", () => {

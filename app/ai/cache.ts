@@ -9,7 +9,7 @@
 
 import { z } from "zod";
 
-import { AI_MODEL } from "./constants";
+import { getAiModel } from "./model";
 import { PROMPT_VERSION } from "./prompt-base";
 
 const PREFIX = "mimi:ai-cache:v1:";
@@ -39,8 +39,10 @@ export function readAiCache<T>(key: string): T | null {
         // 旧格式 / 损坏 / 手改过的数据一律作废，重新生成。
         if (!parsed.success) return null;
         const env = parsed.data;
-        // 换模型、改提示词都让旧结果失效。
-        if (env.model !== AI_MODEL) return null;
+        // 换模型、改提示词都让旧结果失效。服务端默认模型还没解析出来时
+        // 不比较（升级 / 首次启动的过渡），下一次响应会补上。
+        const knownModel = getAiModel();
+        if (knownModel !== "" && env.model !== knownModel) return null;
         if (env.promptVersion !== PROMPT_VERSION) return null;
         if (Date.now() - env.createdAt > env.ttl) {
             removeAiCache(key);
@@ -63,7 +65,7 @@ export function writeAiCache<T>(
     try {
         const env: CacheEnvelope = {
             v: CACHE_VERSION,
-            model: AI_MODEL,
+            model: getAiModel(),
             promptVersion: PROMPT_VERSION,
             createdAt: Date.now(),
             ttl: options?.ttlMs ?? DEFAULT_TTL_MS,

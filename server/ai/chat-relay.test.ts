@@ -1,11 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { createApp } from "../app";
-import {
-    AI_CHAT_COMPLETIONS_PATH,
-    AI_CHAT_PATH,
-    AI_MODELS_PATH,
-} from "../routes/ai";
+import { AI_CHAT_COMPLETIONS_PATH, AI_MODELS_PATH } from "../routes/ai";
 import { apiRequest, authHeader, json } from "../test-helpers";
 import type { ChatModelInfo } from "./models";
 import type { AiRelayDeps } from "./relay";
@@ -54,9 +50,8 @@ function harness(overrides: Partial<AiRelayDeps> = {}) {
         ai: {
             pbBaseUrl: PB_BASE,
             apiKey: "server-key",
-            model: "legacy-model",
+            defaultModel: "text-model",
             chatModels: MODELS,
-            defaultChatModel: "text-model",
             dailyLimit: 0,
             fetch: fetchImpl,
             ...overrides,
@@ -272,14 +267,26 @@ describe("chat model allowlist", () => {
         expect(upstreamBody(calls).reasoning_effort).toBeUndefined();
     });
 
-    test("legacy endpoint still forces one model and ignores the allowlist", async () => {
-        const { app, calls } = harness();
-        await app.handle(
-            chatRequest(AI_CHAT_PATH, {
-                model: "vision-model",
-                messages: [{ role: "user", content: "hi" }],
+    test("always includes the default model in the list", async () => {
+        const { app } = harness({ defaultModel: "extra-model" });
+        const res = await app.handle(
+            request(AI_MODELS_PATH, {
+                headers: { Authorization: "good-token" },
             }),
         );
-        expect(upstreamBody(calls).model).toBe("legacy-model");
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as {
+            models: ChatModelInfo[];
+            defaultModel: string;
+        };
+        expect(body.defaultModel).toBe("extra-model");
+        expect(body.models.map((model) => model.id)).toEqual([
+            "vision-model",
+            "text-model",
+            "extra-model",
+        ]);
+        expect(
+            body.models.find((model) => model.id === "extra-model"),
+        ).toMatchObject({ vision: false, tools: true, thinkingLevels: [] });
     });
 });

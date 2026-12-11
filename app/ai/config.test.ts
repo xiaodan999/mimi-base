@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
-import {
-    openCodeRelayBaseUrl,
-    readAiSettings,
-    writeAiSettings,
-} from "./config";
+import { aiBaseUrl, readAiSettings, writeAiSettings } from "./config";
 import { AI_SETTINGS_KEY, LEGACY_SETTINGS_KEY } from "./constants";
 
 let store: Map<string, string>;
@@ -28,11 +24,11 @@ beforeEach(() => {
 
 describe("站点中转地址", () => {
     test("拼接时去掉重复斜杠", () => {
-        expect(openCodeRelayBaseUrl("https://mimi.example.com/")).toBe(
-            "https://mimi.example.com/api/ai/opencode/v1",
+        expect(aiBaseUrl("https://mimi.example.com/")).toBe(
+            "https://mimi.example.com/api/ai",
         );
-        expect(openCodeRelayBaseUrl("http://127.0.0.1:3000")).toBe(
-            "http://127.0.0.1:3000/api/ai/opencode/v1",
+        expect(aiBaseUrl("http://127.0.0.1:3000")).toBe(
+            "http://127.0.0.1:3000/api/ai",
         );
     });
 });

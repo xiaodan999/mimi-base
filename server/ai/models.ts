@@ -1,11 +1,11 @@
 /**
- * Server-owned allowlist for the general chat (`/chat`).
+ * Server-owned model policy for every AI call.
  *
- * The browser never chooses a model freely: `GET /api/ai/models` returns this
- * list and the relay rejects any other id. The catalog lives here (not in
- * PocketBase) so deploying a new model is a code change on the server, and
- * an operator can narrow it with `AI_CHAT_MODELS` (comma separated ids)
- * without touching the client.
+ * `AI_MODEL` is the site default: feature calls omit `model` and the relay
+ * injects it, and new chats start on it. `AI_CHAT_MODELS` lists the models a
+ * user may additionally pick in `/chat` (comma separated ids); the default is
+ * always appended, so the configured model is usable even when the allowlist
+ * forgets it. `GET /api/ai/models` returns the effective list.
  *
  * Capability flags drive the UI: a text-only model hides the image attach
  * button, and the relay refuses image parts sent to one anyway. Models with
@@ -100,49 +100,57 @@ export function normalizeThinkingLevel(value: unknown): ChatThinkingLevel | "" {
 }
 
 /**
- * Build the enabled list. With no `AI_CHAT_MODELS`, the three default catalog
- * models are exposed. With the env set, only those ids are exposed; a known
- * provider model (see `PROVIDER_CATALOG`) keeps its real capabilities, while
- * any other id gets conservative flags (text-only, tools, reasoning, no effort
- * control) and its id as the label.
+ * Build the effective list. With no `AI_CHAT_MODELS`, the three default
+ * catalog models are exposed. With the env set, only those ids are exposed; a
+ * known provider model (see `PROVIDER_CATALOG`) keeps its real capabilities,
+ * while any other id gets conservative flags (text-only, tools, reasoning, no
+ * effort control) and its id as the label. The site default is always
+ * appended when missing, so it can be sent and picked like any other model.
  */
-export function resolveChatModels(rawAllowlist?: string): ChatModelInfo[] {
+export function resolveChatModels(
+    rawAllowlist?: string,
+    defaultModel?: string,
+): ChatModelInfo[] {
     const ids = (rawAllowlist ?? "")
         .split(",")
         .map((value) => normalizeModelId(value))
         .filter((value) => value !== "");
 
-    if (ids.length === 0) return [...CATALOG];
-
-    const seen = new Set<string>();
     const models: ChatModelInfo[] = [];
-    for (const id of ids) {
-        if (seen.has(id)) continue;
-        seen.add(id);
-        const known =
-            CATALOG.find((model) => model.id === id) ??
-            PROVIDER_CATALOG.find((model) => model.id === id);
-        models.push(
-            known ?? {
-                id,
-                label: id,
-                vision: false,
-                tools: true,
-                reasoning: true,
-                thinkingLevels: [],
-                contextWindow: 0,
-            },
-        );
+    if (ids.length === 0) {
+        models.push(...CATALOG);
+    } else {
+        const seen = new Set<string>();
+        for (const id of ids) {
+            if (seen.has(id)) continue;
+            seen.add(id);
+            models.push(modelInfoFor(id));
+        }
     }
-    return models;
+
+    const preferred = normalizeModelId(defaultModel);
+    return withDefaultModel(models, preferred);
+}
+
+/** Ensure the site default is selectable, appending it when missing. */
+export function withDefaultModel(
+    models: readonly ChatModelInfo[],
+    defaultModel?: string,
+): ChatModelInfo[] {
+    const list = [...models];
+    const preferred = normalizeModelId(defaultModel);
+    if (preferred && !list.some((model) => model.id === preferred)) {
+        list.push(modelInfoFor(preferred));
+    }
+    return list;
 }
 
 /**
- * The default chat model: the configured `AI_MODEL` when it is enabled,
- * otherwise the first allowed entry. `null` only when the allowlist is empty,
- * which disables chat (health/models still answer).
+ * The site default: the configured `AI_MODEL` when present in the list, else
+ * the first allowed entry. `null` only when the list is empty, which disables
+ * AI calls (health/models still answer).
  */
-export function pickDefaultChatModel(
+export function resolveDefaultModel(
     models: readonly ChatModelInfo[],
     preferredId: string,
 ): string | null {
@@ -151,6 +159,24 @@ export function pickDefaultChatModel(
         return preferred;
     }
     return models[0]?.id ?? null;
+}
+
+/** Metadata for a catalog/provider model; unknown ids are conservative. */
+function modelInfoFor(id: string): ChatModelInfo {
+    const known =
+        CATALOG.find((model) => model.id === id) ??
+        PROVIDER_CATALOG.find((model) => model.id === id);
+    return (
+        known ?? {
+            id,
+            label: id,
+            vision: false,
+            tools: true,
+            reasoning: true,
+            thinkingLevels: [],
+            contextWindow: 0,
+        }
+    );
 }
 
 export function findChatModel(

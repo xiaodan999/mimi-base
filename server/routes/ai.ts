@@ -12,8 +12,7 @@ import { getRequestAuth, requireAuth } from "../http/auth";
 import { getRequestIp } from "../http/request-ip";
 import { jsonResponse } from "../http/response";
 
-export const AI_CHAT_PATH = "/api/ai/opencode/v1/chat/completions";
-/** General chat entry point: honours the server allowlist instead of forcing one model. */
+/** The single chat-completions entry point for feature calls and `/chat`. */
 export const AI_CHAT_COMPLETIONS_PATH = "/api/ai/chat/completions";
 export const AI_MODELS_PATH = "/api/ai/models";
 export const AI_SANDBOX_PATH = "/api/ai/sandbox";
@@ -54,12 +53,7 @@ export function aiRoutes(ai: AiRelay) {
 
     app.post("/api/ai/chat/completions", ({ request, body }) => {
         const auth = requireAuth(getRequestAuth(request));
-        return ai.chat(request, auth, body, "chat");
-    });
-
-    app.post("/api/ai/opencode/v1/chat/completions", ({ request, body }) => {
-        const auth = requireAuth(getRequestAuth(request));
-        return ai.chat(request, auth, body, "legacy");
+        return ai.chat(request, auth, body);
     });
 
     return app;

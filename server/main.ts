@@ -25,9 +25,8 @@ const app = createApp({
         pbBaseUrl: config.pbUrl,
         apiKey: config.ai.apiKey,
         apiUrl: config.ai.apiUrl,
-        model: config.ai.model,
-        chatModels: resolveChatModels(config.ai.chatModels),
-        defaultChatModel: config.ai.defaultChatModel || undefined,
+        defaultModel: config.ai.model,
+        chatModels: resolveChatModels(config.ai.chatModels, config.ai.model),
         dailyLimit: config.ai.dailyLimit,
         sandbox,
         // Dev shares one home network, so private/loopback callers (Vite

@@ -38,9 +38,10 @@ export const config = {
         apiKey: text("AI_API_KEY"),
         /** Optional OpenAI-compatible base; defaults to OpenCode Go. */
         apiUrl: text("AI_API_URL"),
+        /** Site default model: injected into every call that omits `model`. */
         model: text("AI_MODEL", "deepseek-v4.1-flash"),
+        /** Extra models `/chat` may pick from; the default is always included. */
         chatModels: text("AI_CHAT_MODELS"),
-        defaultChatModel: text("AI_CHAT_MODEL_DEFAULT"),
         dailyLimit: integer("AI_DAILY_REQUESTS_PER_USER", 100),
     },
     feedback: {

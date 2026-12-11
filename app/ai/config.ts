@@ -1,7 +1,7 @@
 /**
  * AI 设置只存在浏览器 localStorage，不会经过 PocketBase。
  *
- * 站点统一提供 API Key（见 server/ai-relay.ts），所以这里只剩通知和
+ * 站点统一提供 API Key（见 server/ai/relay.ts），所以这里只剩通知和
  * 本机预算两项；旧版本保存的服务商地址 / Key 会在读取时被清掉。
  */
 
@@ -87,14 +87,14 @@ export function writeAiSettings(settings: AiSettings) {
 }
 
 /** 站点 AI 中转路由（Bun API，挂在 `/api/ai` 下）。 */
-export const OPENCODE_RELAY_PATH = "/ai/opencode/v1";
+export const AI_RELAY_PATH = "/api/ai";
 
 /**
  * 中转地址跟着当前部署的 API origin 走，不能把保存时的 origin 写死：
  * 同一份设置在 localhost 和局域网 IP 之间切换时也要能用。
  */
-export function openCodeRelayBaseUrl(apiOrigin: string): string {
-    return `${apiOrigin.replace(/\/+$/, "")}/api${OPENCODE_RELAY_PATH}`;
+export function aiBaseUrl(apiOrigin: string): string {
+    return `${apiOrigin.replace(/\/+$/, "")}${AI_RELAY_PATH}`;
 }
 
 /**

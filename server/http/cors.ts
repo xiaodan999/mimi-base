@@ -15,6 +15,9 @@ const AI_HEADERS: Record<string, string> = {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers":
         "Authorization, Content-Type, x-opencode-session, x-client",
+    // The resolved model rides back on successful completions so the browser
+    // can stamp its cache and usage without a second request.
+    "Access-Control-Expose-Headers": "X-AI-Model",
     "Access-Control-Max-Age": "600",
 };
 

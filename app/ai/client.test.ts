@@ -13,6 +13,7 @@ import {
 } from "./client";
 import type { AiSettings } from "./config";
 import { setAiRelayBaseUrlProvider } from "./endpoint";
+import { getAiModel, resetAiModel } from "./model";
 import { setAiAuthTokenProvider } from "./pb-token";
 import { recordUsage } from "./usage";
 
@@ -67,9 +68,8 @@ let calls: { url: string; init?: RequestInit }[] = [];
 beforeEach(() => {
     calls = [];
     installStorage();
-    setAiRelayBaseUrlProvider(
-        () => "https://mimi.example.com/api/ai/opencode/v1",
-    );
+    resetAiModel();
+    setAiRelayBaseUrlProvider(() => "https://mimi.example.com/api/ai");
     setAiAuthTokenProvider(() => "pb-token");
     globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
         calls.push({ url: String(url), init });
@@ -143,7 +143,7 @@ describe("chatText / streamChat", () => {
         await chatText(settings, messages);
 
         expect(calls[0].url).toBe(
-            "https://mimi.example.com/api/ai/opencode/v1/chat/completions",
+            "https://mimi.example.com/api/ai/chat/completions",
         );
         const headers = new Headers(calls[0].init?.headers);
         expect(headers.get("authorization")).toBe("pb-token");
@@ -151,7 +151,21 @@ describe("chatText / streamChat", () => {
         const body = JSON.parse(String(calls[0].init?.body)) as {
             model?: string;
         };
-        expect(body.model).toBe("deepseek-v4.1-flash");
+        // 服务端注入默认模型，浏览器不再写死。
+        expect(body.model).toBeUndefined();
+    });
+
+    test("X-AI-Model 响应头会被记住，供缓存和花费估算使用", async () => {
+        handler = async () =>
+            new Response(JSON.stringify(chatBody("ok")), {
+                status: 200,
+                headers: {
+                    "content-type": "application/json",
+                    "x-ai-model": "deepseek-flash",
+                },
+            });
+        await chatText(settings, messages);
+        expect(getAiModel()).toBe("deepseek-flash");
     });
 
     test("非流式返回正文并带上 usage 统计", async () => {

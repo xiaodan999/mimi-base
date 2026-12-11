@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createApp } from "../app";
 import { createLogger } from "../http/logger";
-import { AI_CHAT_PATH, AI_HEALTH_PATH } from "../routes/ai";
+import { AI_CHAT_COMPLETIONS_PATH, AI_HEALTH_PATH } from "../routes/ai";
 import { apiRequest, authHeader, json } from "../test-helpers";
 import type { AiRelayDeps } from "./relay";
 
@@ -31,7 +31,7 @@ function harness(overrides: Partial<AiRelayDeps> = {}) {
         ai: {
             pbBaseUrl: PB_BASE,
             apiKey: "server-key",
-            model: "deepseek-v4.1-flash",
+            defaultModel: "deepseek-v4.1-flash",
             dailyLimit: 0,
             fetch: fetchImpl,
             ...overrides,
@@ -51,7 +51,7 @@ function chatRequest(
         body?: unknown;
     } = {},
 ): Request {
-    return apiRequest(AI_CHAT_PATH, {
+    return apiRequest(AI_CHAT_COMPLETIONS_PATH, {
         token: options.token === undefined ? "good-token" : options.token,
         headers: {
             "Content-Type": "application/json",
@@ -86,7 +86,7 @@ function appWithUpstream(upstream: () => Response, lines: string[]) {
         ai: {
             pbBaseUrl: PB_BASE,
             apiKey: "server-key",
-            model: "deepseek-v4.1-flash",
+            defaultModel: "deepseek-v4.1-flash",
             dailyLimit: 0,
             fetch: fetchImpl,
             logger: createLogger({
@@ -112,12 +112,15 @@ describe("routing", () => {
     test("OPTIONS returns CORS preflight", async () => {
         const { app } = harness();
         const res = await app.handle(
-            request(AI_CHAT_PATH, { method: "OPTIONS" }),
+            request(AI_CHAT_COMPLETIONS_PATH, { method: "OPTIONS" }),
         );
         expect(res.status).toBe(204);
         expect(res.headers.get("access-control-allow-origin")).toBe("*");
         expect(res.headers.get("access-control-allow-methods")).toContain(
             "POST",
+        );
+        expect(res.headers.get("access-control-expose-headers")).toBe(
+            "X-AI-Model",
         );
     });
 
@@ -212,22 +215,58 @@ describe("request forwarding", () => {
         expect(calls.some((call) => call.url === UPSTREAM)).toBe(true);
     });
 
-    test("forces the server model and clamps max_tokens", async () => {
+    test("injects the default model when the request omits one", async () => {
         const { app, calls } = harness();
-        await app.handle(
+        const res = await app.handle(
             chatRequest({
                 body: {
-                    model: "gpt-4o",
                     max_tokens: 999_999,
                     messages: [{ role: "user", content: "hi" }],
                 },
             }),
         );
+        expect(res.status).toBe(200);
         const body = JSON.parse(
             String(upstreamCall(calls).init?.body),
         ) as Record<string, unknown>;
         expect(body.model).toBe("deepseek-v4.1-flash");
         expect(body.max_tokens).toBe(8192);
+        expect(res.headers.get("x-ai-model")).toBe("deepseek-v4.1-flash");
+    });
+
+    test("rejects an id outside the allowlist", async () => {
+        const { app, calls } = harness();
+        const res = await app.handle(
+            chatRequest({
+                body: {
+                    model: "gpt-4o",
+                    messages: [{ role: "user", content: "hi" }],
+                },
+            }),
+        );
+        expect(res.status).toBe(400);
+        expect(await res.json()).toMatchObject({
+            error: { code: "unknown_model" },
+        });
+        expect(calls.some((call) => call.url === UPSTREAM)).toBe(false);
+    });
+
+    test("uses an explicitly allowlisted model", async () => {
+        const { app, calls } = harness();
+        const res = await app.handle(
+            chatRequest({
+                body: {
+                    model: "glm-5.3-flash",
+                    messages: [{ role: "user", content: "hi" }],
+                },
+            }),
+        );
+        expect(res.status).toBe(200);
+        const body = JSON.parse(
+            String(upstreamCall(calls).init?.body),
+        ) as Record<string, unknown>;
+        expect(body.model).toBe("glm-5.3-flash");
+        expect(res.headers.get("x-ai-model")).toBe("glm-5.3-flash");
     });
 
     test("missing server key is 503", async () => {
@@ -244,7 +283,7 @@ describe("request forwarding", () => {
             padding: "x".repeat(16 * 1024 * 1024 + 1),
         });
         const res = await app.handle(
-            request(AI_CHAT_PATH, {
+            request(AI_CHAT_COMPLETIONS_PATH, {
                 method: "POST",
                 headers: {
                     Authorization: "good-token",
@@ -272,7 +311,7 @@ describe("request forwarding", () => {
             ai: {
                 pbBaseUrl: PB_BASE,
                 apiKey: "server-key",
-                model: "deepseek-v4.1-flash",
+                defaultModel: "deepseek-v4.1-flash",
                 dailyLimit: 0,
                 fetch: fetchImpl,
             },
@@ -371,7 +410,7 @@ describe("streaming", () => {
             ai: {
                 pbBaseUrl: PB_BASE,
                 apiKey: "server-key",
-                model: "deepseek-v4.1-flash",
+                defaultModel: "deepseek-v4.1-flash",
                 dailyLimit: 0,
                 fetch: fetchImpl,
             },
@@ -381,6 +420,7 @@ describe("streaming", () => {
         expect(res.status).toBe(200);
         expect(res.headers.get("content-type")).toBe("text/event-stream");
         expect(res.headers.get("x-accel-buffering")).toBe("no");
+        expect(res.headers.get("x-ai-model")).toBe("deepseek-v4.1-flash");
 
         const reader = res.body!.getReader();
         const first = await reader.read();

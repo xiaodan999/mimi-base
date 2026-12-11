@@ -30,7 +30,6 @@ const API_METHODS: Record<string, readonly string[]> = {
     "/api/ai/tools/memory": ["POST"],
     "/api/ai/tools/url": ["POST"],
     "/api/ai/chat/completions": ["POST"],
-    "/api/ai/opencode/v1/chat/completions": ["POST"],
     "/api/feedback/report": ["POST"],
     "/api/feedback/upload": ["POST"],
     "/api/feedback/issue-state": ["POST"],

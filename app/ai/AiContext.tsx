@@ -3,6 +3,7 @@ import {
     type ReactNode,
     useCallback,
     useContext,
+    useEffect,
     useMemo,
     useState,
 } from "react";
@@ -19,12 +20,13 @@ import pb from "@/lib/pb";
 
 import AiSettingsSheet from "./AiSettings";
 import {
+    aiBaseUrl,
     type AiSettings,
-    openCodeRelayBaseUrl,
     readAiSettings,
     writeAiSettings,
 } from "./config";
 import { setAiRelayBaseUrlProvider } from "./endpoint";
+import { resolveAiModel } from "./model";
 import { setAiAuthTokenProvider } from "./pb-token";
 import { AiTasksProvider } from "./tasks";
 
@@ -42,13 +44,18 @@ const AiContext = createContext<AiContextValue | null>(null);
 // （加载时校验环境变量，会破坏 AI 单元测试）。由 Provider 注入一次，
 // 闭包里每次取最新值。
 setAiAuthTokenProvider(() => pb.authStore.token);
-setAiRelayBaseUrlProvider(() => openCodeRelayBaseUrl(ENV.API_ORIGIN));
+setAiRelayBaseUrlProvider(() => aiBaseUrl(ENV.API_ORIGIN));
 
 export function AiProvider({ children }: { children: ReactNode }) {
     const [settings, setSettings] = useState<AiSettings>(() =>
         readAiSettings(),
     );
     const [settingsOpen, setSettingsOpen] = useState(false);
+
+    // 提前解析服务端默认模型：缓存信封和花费估算在第一次生成前就要知道它。
+    useEffect(() => {
+        void resolveAiModel();
+    }, []);
 
     const saveSettings = useCallback((next: AiSettings) => {
         setSettings(next);
