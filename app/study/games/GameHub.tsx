@@ -13,11 +13,11 @@ import {
     streakDays,
 } from "../engine";
 import type { Progress } from "../types";
-import { BADGES, evaluateBadges, rankFor, totalPlays } from "./meta";
+import { badgesForSubject, evaluateBadges, rankFor, totalPlays } from "./meta";
 import {
     gameForModule,
     type GameMeta,
-    GAMES,
+    gamesForSubject,
     isGameUnlocked,
     unlockText,
 } from "./registry";
@@ -49,8 +49,11 @@ export default function GameHub() {
     const streak = streakDays(progress);
     const earned = new Set(progress.badges ?? []);
     const plays = totalPlays(progress);
-    const ready = GAMES.filter((game) => game.status === "ready");
-    const boss = GAMES.find((game) => game.status === "boss");
+    const isTcm = subject.id === "tcm-nursing";
+    const catalog = gamesForSubject(subject.id);
+    const badges = badgesForSubject(subject.id);
+    const ready = catalog.filter((game) => game.status === "ready");
+    const boss = catalog.find((game) => game.status === "boss");
     const cards = cardStats(subject, progress);
     const questions = questionStats(progress);
     const left = daysLeft(subject.examDate);
@@ -106,7 +109,9 @@ export default function GameHub() {
                     {rank.rank.icon}
                 </div>
                 <div className="gh-rank-copy">
-                    <div className="gh-eyebrow">实战训练 · {subject.title}</div>
+                    <div className="gh-eyebrow">
+                        {isTcm ? "互动训练" : "实战训练"} · {subject.title}
+                    </div>
                     <div className="gh-rank-name">{rank.rank.name}</div>
                     <div className="gh-xp">
                         <span className="gh-xp-bar">
@@ -254,10 +259,16 @@ export default function GameHub() {
 
             <section className="gh-floor-wrap">
                 <div className="gh-sec-head">
-                    <h2>病区楼层</h2>
-                    <span>点亮房间 · 进入实战</span>
+                    <h2>{isTcm ? "互动场馆" : "病区楼层"}</h2>
+                    <span>
+                        {isTcm ? "点亮场馆 · 进入互动" : "点亮房间 · 进入实战"}
+                    </span>
                 </div>
-                <FloorPlan progress={progress} onEnter={enter} />
+                <FloorPlan
+                    games={catalog}
+                    progress={progress}
+                    onEnter={enter}
+                />
                 {boss && (
                     <div className="gh-floor-note">
                         🌙 夜班 BOSS 解锁：{unlockText(boss)}
@@ -325,11 +336,12 @@ export default function GameHub() {
                 <div className="gh-sec-head">
                     <h2>徽章墙</h2>
                     <span>
-                        {earned.size}/{BADGES.length}
+                        {badges.filter((badge) => earned.has(badge.id)).length}/
+                        {badges.length}
                     </span>
                 </div>
                 <div className="gh-badge-grid">
-                    {BADGES.map((badge) => {
+                    {badges.map((badge) => {
                         const on = earned.has(badge.id);
                         return (
                             <div
@@ -359,13 +371,15 @@ export default function GameHub() {
 }
 
 function FloorPlan({
+    games,
     progress,
     onEnter,
 }: {
+    games: GameMeta[];
     progress: Progress;
     onEnter: (game: GameMeta) => void;
 }) {
-    const tiles = [...GAMES].sort(
+    const tiles = [...games].sort(
         (a, b) =>
             a.grid[0] + a.grid[1] - (b.grid[0] + b.grid[1]) ||
             a.grid[1] - b.grid[1],

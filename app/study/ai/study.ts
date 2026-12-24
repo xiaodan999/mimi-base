@@ -1,10 +1,12 @@
 import type { AiMessage } from "@/app/ai/client";
 import { fenceUntrusted, systemPrompt } from "@/app/ai/prompt-base";
 
-const SYSTEM = systemPrompt(
-    "学习搭子，擅长护理质控考试",
-    "口语化、具体，别堆术语。",
-);
+function systemFor(subjectTitle: string): string {
+    return systemPrompt(
+        `学习搭子，擅长${subjectTitle}考试`,
+        "口语化、具体，别堆术语。",
+    );
+}
 
 export type ModuleStat = {
     name: string;
@@ -40,7 +42,7 @@ export function wrongOverviewMessages(input: WrongOverviewInput): AiMessage[] {
         .join("\n");
 
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(input.subjectTitle) },
         {
             role: "user",
             content: [
@@ -86,7 +88,7 @@ export function drillPickMessages(input: DrillInput): AiMessage[] {
         .join("\n");
 
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(input.subjectTitle) },
         {
             role: "user",
             content: [
@@ -117,7 +119,7 @@ export function sprintPlanMessages(input: SprintInput): AiMessage[] {
         input.daysLeft === null ? 7 : Math.min(7, Math.max(1, input.daysLeft));
 
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(input.subjectTitle) },
         {
             role: "user",
             content: [

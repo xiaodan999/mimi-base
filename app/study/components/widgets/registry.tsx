@@ -27,6 +27,24 @@ const vitals = (name: string) =>
             default: (m as Record<string, WidgetComponent>)[name],
         })),
     );
+const tcmBasics = (name: string) =>
+    lazy(() =>
+        import("./tcm/basics").then((m) => ({
+            default: (m as Record<string, WidgetComponent>)[name],
+        })),
+    );
+const tcmNursing = (name: string) =>
+    lazy(() =>
+        import("./tcm/nursing").then((m) => ({
+            default: (m as Record<string, WidgetComponent>)[name],
+        })),
+    );
+const tcmTechniques = (name: string) =>
+    lazy(() =>
+        import("./tcm/techniques").then((m) => ({
+            default: (m as Record<string, WidgetComponent>)[name],
+        })),
+    );
 
 /** 输血有两张卡：c26 走全流程，其余走查对清单 */
 const BloodProcessWidget = procedure("BloodProcessWidget");
@@ -68,4 +86,23 @@ export const WIDGETS: Record<string, ElementType> = {
     locks: procedure("LocksWidget"),
     cart: procedure("CartWidget"),
     cpr: procedure("CprWidget"),
+
+    // 中医护理：概念动画与护理技术
+    "tcm-yinyang": tcmBasics("YinYangWidget"),
+    "tcm-five-elements": tcmBasics("FiveElementsWidget"),
+    "tcm-qi-blood": tcmBasics("QiBloodWidget"),
+    "tcm-meridian": tcmBasics("MeridianWidget"),
+    "tcm-four-diagnosis": tcmBasics("FourDiagnosisWidget"),
+    "tcm-eight-principles": tcmBasics("EightPrinciplesWidget"),
+    "tcm-zangxiang": tcmNursing("ZangXiangWidget"),
+    "tcm-constitution": tcmNursing("ConstitutionWidget"),
+    "tcm-emotion": tcmNursing("EmotionWidget"),
+    "tcm-diet": tcmNursing("DietWidget"),
+    "tcm-herb-safety": tcmNursing("HerbSafetyWidget"),
+    "tcm-acupoint": tcmNursing("AcupointWidget"),
+    "tcm-moxibustion": tcmTechniques("MoxibustionWidget"),
+    "tcm-cupping": tcmTechniques("CuppingWidget"),
+    "tcm-scraping": tcmTechniques("ScrapingWidget"),
+    "tcm-ear": tcmTechniques("EarWidget"),
+    "tcm-massage": tcmTechniques("MassageWidget"),
 };

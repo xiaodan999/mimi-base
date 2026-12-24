@@ -1,0 +1,1417 @@
+/* ==========================================================================
+   TCM 解剖探索 · 3D 经络穴位与藏象脏腑
+   深色医学教学界面；所有自定义类名统一 tcm-anat- 前缀。
+   ========================================================================== */
+
+.tcm-anat-root {
+    --ta-bg: #0b1220;
+    --ta-panel: #111d30;
+    --ta-panel-2: #16253c;
+    --ta-panel-3: #0f1a2b;
+    --ta-line: #24344d;
+    --ta-line-2: #2f4664;
+    --ta-ink: #e6eefc;
+    --ta-muted: #93a7c4;
+    --ta-dim: #64748b;
+    --ta-accent: #38bdf8;
+    --ta-accent-2: #a78bfa;
+    --ta-ok: #34d399;
+    --ta-warn: #fbbf24;
+    --ta-bad: #fb7185;
+
+    color: var(--ta-ink);
+    font-size: 13px;
+    line-height: 1.5;
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tcm-anat-root *,
+.tcm-anat-root *::before,
+.tcm-anat-root *::after {
+    box-sizing: border-box;
+}
+
+.tcm-anat-root button,
+.tcm-anat-root input {
+    font: inherit;
+}
+
+.tcm-anat-root :focus-visible {
+    outline: 2px solid var(--ta-accent);
+    outline-offset: 2px;
+}
+
+.tcm-anat-root.is-page {
+    padding: 10px;
+    border: 1px solid var(--ta-line);
+    border-radius: 20px;
+    background:
+        radial-gradient(
+            120% 100% at 100% 0%,
+            rgba(56, 189, 248, 0.1),
+            transparent 55%
+        ),
+        var(--ta-bg);
+    box-shadow: 0 24px 50px -34px rgba(2, 8, 23, 0.95);
+}
+
+.tcm-anat-root.is-embedded {
+    padding: 6px 6px 8px;
+    background: transparent;
+}
+
+/* ---------------- 顶栏 / 模式切换 ---------------- */
+
+.tcm-anat-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 2px 10px;
+    border-bottom: 1px solid var(--ta-line);
+}
+
+.tcm-anat-back {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid var(--ta-line-2);
+    border-radius: 11px;
+    background: var(--ta-panel-2);
+    color: var(--ta-ink);
+    font-size: 17px;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease;
+}
+
+.tcm-anat-back:hover {
+    border-color: var(--ta-accent);
+    background: #1b304d;
+}
+
+.tcm-anat-title {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.tcm-anat-title b {
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.tcm-anat-title span {
+    color: var(--ta-dim);
+    font-size: 10.5px;
+}
+
+.tcm-anat-top-chip {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.1);
+    color: #bae6fd;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.tcm-anat-modebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 9px;
+}
+
+.tcm-anat-tabs {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--ta-line);
+    border-radius: 12px;
+    background: rgba(11, 18, 32, 0.7);
+}
+
+.tcm-anat-tab {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ta-muted);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.tcm-anat-tab:hover {
+    color: var(--ta-ink);
+}
+
+.tcm-anat-tab.on {
+    background: linear-gradient(
+        135deg,
+        rgba(56, 189, 248, 0.25),
+        rgba(167, 139, 250, 0.2)
+    );
+    color: #f0f9ff;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.38);
+}
+
+.tcm-anat-progress {
+    padding: 6px 10px;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.08);
+    color: #a7f3d0;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ---------------- 布局 ---------------- */
+
+.tcm-anat-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+        "view view"
+        "picker side";
+    gap: 10px;
+    align-items: start;
+    margin-top: 10px;
+}
+
+.tcm-anat-layout.is-zangfu {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "view"
+        "side";
+}
+
+.tcm-anat-view {
+    grid-area: view;
+    min-width: 0;
+}
+
+.tcm-anat-picker {
+    display: flex;
+    min-width: 0;
+    grid-area: picker;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px;
+    border: 1px solid var(--ta-line);
+    border-radius: 16px;
+    background: linear-gradient(
+        160deg,
+        rgba(19, 35, 59, 0.92),
+        rgba(15, 26, 43, 0.92)
+    );
+}
+
+.tcm-anat-side {
+    min-width: 0;
+    grid-area: side;
+}
+
+.tcm-anat-layout.is-zangfu .tcm-anat-side {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    grid-template-areas:
+        "organs info"
+        "note info";
+    align-items: start;
+    gap: 10px;
+}
+
+.tcm-anat-layout.is-zangfu .tcm-anat-organ-panel {
+    grid-area: organs;
+}
+
+.tcm-anat-layout.is-zangfu .tcm-anat-organ-note {
+    grid-area: note;
+}
+
+.tcm-anat-layout.is-zangfu .tcm-anat-side > .tcm-anat-info {
+    grid-area: info;
+}
+
+/* ---------------- 3D 画布 ---------------- */
+
+.tcm-anat-canvas-box {
+    position: relative;
+    height: clamp(360px, 50vh, 420px);
+    overflow: hidden;
+    border: 1px solid var(--ta-line);
+    border-radius: 16px;
+    background:
+        radial-gradient(90% 80% at 50% 30%, #101d30, #0b1220 72%), var(--ta-bg);
+}
+
+.tcm-anat-canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    touch-action: none;
+}
+
+.tcm-anat-hud {
+    position: absolute;
+    z-index: 3;
+    top: 9px;
+    right: 9px;
+    left: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 5px;
+    pointer-events: none;
+}
+
+.tcm-anat-hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 999px;
+    background: rgba(11, 18, 32, 0.74);
+    color: var(--ta-ink);
+    font-size: 10px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.tcm-anat-hud-chip.accent {
+    border-color: rgba(56, 189, 248, 0.38);
+    color: #bae6fd;
+}
+
+.tcm-anat-hud-chip.is-selected {
+    border-color: rgba(52, 211, 153, 0.42);
+    color: #a7f3d0;
+}
+
+.tcm-anat-scene-hint {
+    position: absolute;
+    z-index: 3;
+    right: 9px;
+    bottom: 9px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(11, 18, 32, 0.68);
+    color: var(--ta-muted);
+    font-size: 9.5px;
+    pointer-events: none;
+}
+
+.tcm-anat-webgl-note {
+    margin: 8px 2px 0;
+    padding: 8px 10px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 10px;
+    background: rgba(251, 191, 36, 0.08);
+    color: #fde68a;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+/* ---------------- 视角与开关 ---------------- */
+
+.tcm-anat-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.tcm-anat-viewtabs {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--ta-line-2);
+    border-radius: 10px;
+    background: var(--ta-panel);
+}
+
+.tcm-anat-viewtab {
+    min-width: 54px;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 0;
+    border-right: 1px solid var(--ta-line);
+    background: var(--ta-panel-2);
+    color: var(--ta-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.tcm-anat-viewtab:last-child {
+    border-right: 0;
+}
+
+.tcm-anat-viewtab:hover {
+    color: var(--ta-ink);
+}
+
+.tcm-anat-viewtab[aria-pressed="true"] {
+    background: rgba(56, 189, 248, 0.2);
+    color: #e0f2fe;
+}
+
+.tcm-anat-view-note {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 10px;
+    border: 1px dashed var(--ta-line-2);
+    border-radius: 10px;
+    color: var(--ta-dim);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tcm-anat-toggle {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    padding: 0 11px;
+    border: 1px solid var(--ta-line-2);
+    border-radius: 10px;
+    background: var(--ta-panel);
+    color: var(--ta-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease,
+        background 0.15s ease;
+}
+
+.tcm-anat-toggle:hover {
+    border-color: var(--ta-accent);
+    color: var(--ta-ink);
+}
+
+.tcm-anat-toggle[aria-pressed="true"] {
+    border-color: rgba(56, 189, 248, 0.48);
+    background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+}
+
+.tcm-anat-toggle-track {
+    position: relative;
+    display: block;
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: #263a55;
+    transition: background 0.15s ease;
+}
+
+.tcm-anat-toggle-track i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+}
+
+.tcm-anat-toggle[aria-pressed="true"] .tcm-anat-toggle-track {
+    background: rgba(56, 189, 248, 0.55);
+}
+
+.tcm-anat-toggle[aria-pressed="true"] .tcm-anat-toggle-track i {
+    background: #f0f9ff;
+    transform: translateX(12px);
+}
+
+.tcm-anat-instruction {
+    margin: 8px 2px 0;
+    color: var(--ta-muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+/* ---------------- 搜索 / 筛选 / 列表 ---------------- */
+
+.tcm-anat-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.tcm-anat-search-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--ta-dim);
+    pointer-events: none;
+}
+
+.tcm-anat-search input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 38px 0 34px;
+    border: 1px solid var(--ta-line-2);
+    border-radius: 11px;
+    background: var(--ta-panel-3);
+    color: var(--ta-ink);
+    font-size: 12px;
+    outline: none;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.tcm-anat-search input::placeholder {
+    color: var(--ta-dim);
+}
+
+.tcm-anat-search input:focus {
+    border-color: var(--ta-accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+.tcm-anat-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.tcm-anat-search-clear {
+    position: absolute;
+    right: 7px;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--ta-muted);
+    cursor: pointer;
+}
+
+.tcm-anat-search-clear:hover {
+    background: rgba(56, 189, 248, 0.18);
+    color: #e0f2fe;
+}
+
+.tcm-anat-panel-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.tcm-anat-block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tcm-anat-block-head h3 {
+    margin: 0;
+    color: var(--ta-muted);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+}
+
+.tcm-anat-block-head span {
+    color: var(--ta-dim);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tcm-anat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.tcm-anat-legend-chip {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    border: 1px solid var(--ta-line);
+    border-radius: 8px;
+    background: rgba(15, 26, 43, 0.7);
+    color: var(--ta-muted);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.tcm-anat-legend-chip i {
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+}
+
+.tcm-anat-legend-chip:hover {
+    border-color: var(--ta-line-2);
+    color: var(--ta-ink);
+}
+
+.tcm-anat-legend-chip.on {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.12);
+    color: #f0f9ff;
+}
+
+.tcm-anat-legend-all {
+    display: grid;
+    width: 14px;
+    height: 14px;
+    place-items: center;
+    border-radius: 50%;
+    background: #24344d;
+    color: #cbd5e1;
+    font-size: 8px;
+    font-weight: 900;
+}
+
+.tcm-anat-legend-chip.on .tcm-anat-legend-all {
+    background: var(--ta-accent);
+    color: #04121f;
+}
+
+.tcm-anat-meridian-note {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px;
+    border: 1px solid var(--ta-line-2);
+    border-left: 3px solid var(--ta-accent);
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.06);
+}
+
+.tcm-anat-meridian-note b {
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.tcm-anat-meridian-note span {
+    color: var(--ta-muted);
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.tcm-anat-meridian-note p {
+    margin: 2px 0 0;
+    color: var(--ta-muted);
+    font-size: 10.5px;
+    line-height: 1.6;
+}
+
+.tcm-anat-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.tcm-anat-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.1);
+    color: #bae6fd;
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.tcm-anat-filter-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.tcm-anat-link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ta-accent);
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.tcm-anat-link-btn:hover {
+    color: #7dd3fc;
+}
+
+.tcm-anat-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px;
+    border: 1px dashed var(--ta-line-2);
+    border-radius: 10px;
+    color: var(--ta-muted);
+    font-size: 10.5px;
+    line-height: 1.6;
+}
+
+.tcm-anat-empty b {
+    color: var(--ta-ink);
+    font-size: 11.5px;
+}
+
+.tcm-anat-pointlist {
+    display: flex;
+    max-height: 270px;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 2px 3px 2px 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ta-line-2) transparent;
+}
+
+.tcm-anat-pointlist li {
+    margin: 0;
+    padding: 0;
+}
+
+.tcm-anat-point-row {
+    display: grid;
+    width: 100%;
+    min-height: 44px;
+    grid-template-columns: 8px 38px minmax(0, 1fr) auto 14px;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: rgba(15, 26, 43, 0.55);
+    color: var(--ta-ink);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.tcm-anat-point-row:hover {
+    border-color: var(--ta-line-2);
+    background: rgba(22, 37, 60, 0.95);
+}
+
+.tcm-anat-point-row.on {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.11);
+}
+
+.tcm-anat-point-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.tcm-anat-point-code {
+    color: var(--ta-muted);
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.tcm-anat-point-name {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.tcm-anat-point-name b {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tcm-anat-point-name small {
+    overflow: hidden;
+    color: var(--ta-dim);
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tcm-anat-point-region {
+    color: var(--ta-dim);
+    font-size: 9.5px;
+    white-space: nowrap;
+}
+
+.tcm-anat-point-check {
+    display: grid;
+    width: 14px;
+    height: 14px;
+    place-items: center;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.tcm-anat-point-check.on {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--ta-ok);
+}
+
+/* ---------------- 信息卡 ---------------- */
+
+.tcm-anat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid var(--ta-line);
+    border-radius: 16px;
+    background: linear-gradient(165deg, #13233b, #0d1728 72%);
+    box-shadow: 0 18px 36px -30px rgba(2, 8, 23, 0.95);
+    scroll-margin-top: 112px;
+}
+
+.tcm-anat-info.is-empty {
+    border-style: dashed;
+}
+
+.tcm-anat-info-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 8px 2px 4px;
+}
+
+.tcm-anat-info-glyph {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.09);
+    color: var(--ta-accent);
+    font-size: 20px;
+}
+
+.tcm-anat-info-empty b {
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.tcm-anat-info-empty p {
+    margin: 0;
+    color: var(--ta-muted);
+    font-size: 11.5px;
+    line-height: 1.7;
+}
+
+.tcm-anat-info-summary {
+    margin: 0;
+    color: var(--ta-dim);
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.tcm-anat-info-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.tcm-anat-info-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 auto;
+    margin-top: 7px;
+    border-radius: 50%;
+}
+
+.tcm-anat-info-title {
+    min-width: 0;
+    flex: 1;
+}
+
+.tcm-anat-info-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tcm-anat-info-title-row h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.tcm-anat-code {
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+}
+
+.tcm-anat-pinyin {
+    display: block;
+    margin-top: 2px;
+    color: var(--ta-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.tcm-anat-cat {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 900;
+}
+
+.tcm-anat-cat.is-zang {
+    border: 1px solid rgba(244, 63, 94, 0.36);
+    background: rgba(244, 63, 94, 0.12);
+    color: #fecdd3;
+}
+
+.tcm-anat-cat.is-fu {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+}
+
+.tcm-anat-seen {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border: 1px solid var(--ta-line-2);
+    border-radius: 999px;
+    color: var(--ta-dim);
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.tcm-anat-seen.on {
+    border-color: rgba(52, 211, 153, 0.36);
+    background: rgba(52, 211, 153, 0.1);
+    color: #a7f3d0;
+}
+
+.tcm-anat-info-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.tcm-anat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 1px solid var(--ta-line-2);
+    border-radius: 999px;
+    background: rgba(15, 26, 43, 0.65);
+    color: var(--ta-muted);
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.tcm-anat-pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.tcm-anat-pill.subtle {
+    border-style: dashed;
+    color: var(--ta-dim);
+}
+
+.tcm-anat-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(36, 52, 77, 0.75);
+}
+
+.tcm-anat-info-section h3 {
+    margin: 0;
+    color: var(--ta-accent);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+}
+
+.tcm-anat-info-section p {
+    margin: 0;
+    color: #d7e3f7;
+    font-size: 11.5px;
+    line-height: 1.7;
+}
+
+.tcm-anat-info-section.is-warn h3 {
+    color: var(--ta-warn);
+}
+
+.tcm-anat-info-section.is-warn p {
+    color: #fde8b5;
+}
+
+.tcm-anat-info-section.is-anatomy {
+    padding: 9px 10px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 11px;
+    background: rgba(56, 189, 248, 0.06);
+}
+
+.tcm-anat-info-section.is-anatomy h3 {
+    color: #7dd3fc;
+}
+
+.tcm-anat-info-section p.tcm-anat-contrast {
+    padding-top: 5px;
+    border-top: 1px dashed rgba(56, 189, 248, 0.22);
+    color: #bae6fd;
+}
+
+.tcm-anat-contrast b {
+    color: #e0f2fe;
+}
+
+.tcm-anat-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tcm-anat-tags li {
+    padding: 3px 7px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.07);
+    color: #dbeafe;
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+.tcm-anat-bullets {
+    margin: 0;
+    padding: 0 0 0 15px;
+    color: #fde8b5;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.tcm-anat-bullets li::marker {
+    color: var(--ta-warn);
+}
+
+.tcm-anat-source {
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--ta-line);
+    color: var(--ta-dim);
+    font-size: 9.5px;
+    line-height: 1.55;
+}
+
+.tcm-anat-safety {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 9px;
+    border: 1px dashed rgba(148, 163, 184, 0.3);
+    border-radius: 10px;
+    background: rgba(11, 18, 32, 0.5);
+}
+
+.tcm-anat-safety b {
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+}
+
+.tcm-anat-safety span {
+    color: var(--ta-dim);
+    font-size: 9.5px;
+    line-height: 1.6;
+}
+
+.tcm-anat-safety.is-anatomy {
+    border-color: rgba(56, 189, 248, 0.3);
+    background: rgba(56, 189, 248, 0.05);
+}
+
+.tcm-anat-safety.is-anatomy b {
+    color: #7dd3fc;
+}
+
+/* ---------------- 藏象脏腑选择 ---------------- */
+
+.tcm-anat-organ-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px;
+    border: 1px solid var(--ta-line);
+    border-radius: 16px;
+    background: linear-gradient(
+        160deg,
+        rgba(19, 35, 59, 0.92),
+        rgba(15, 26, 43, 0.92)
+    );
+}
+
+.tcm-anat-organ-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tcm-anat-group-label {
+    color: var(--ta-dim);
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+}
+
+.tcm-anat-organ-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 5px;
+}
+
+.tcm-anat-organ-chip {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 1px solid var(--ta-line);
+    border-radius: 10px;
+    background: rgba(15, 26, 43, 0.65);
+    color: var(--ta-ink);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.12s ease;
+}
+
+.tcm-anat-organ-chip:hover {
+    border-color: var(--ta-line-2);
+    background: rgba(22, 37, 60, 0.95);
+}
+
+.tcm-anat-organ-chip:active {
+    transform: scale(0.98);
+}
+
+.tcm-anat-organ-chip i {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+}
+
+.tcm-anat-organ-chip span {
+    flex: 1;
+    text-align: left;
+}
+
+.tcm-anat-organ-chip small {
+    color: var(--ta-ok);
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.tcm-anat-organ-chip.on {
+    color: #f8fafc;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.tcm-anat-organ-note {
+    margin: 0 2px;
+    color: var(--ta-dim);
+    font-size: 9.5px;
+    line-height: 1.55;
+}
+
+/* ---------------- 静态 SVG 后备 ---------------- */
+
+.tcm-anat-static {
+    display: grid;
+    height: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 9px;
+    overflow: auto;
+    background:
+        radial-gradient(90% 80% at 50% 25%, #101d30, #0b1220 72%), var(--ta-bg);
+}
+
+.tcm-anat-static.is-zangfu {
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+}
+
+.tcm-anat-static-panel {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid rgba(36, 52, 77, 0.8);
+    border-radius: 12px;
+    background: rgba(15, 26, 43, 0.5);
+}
+
+.tcm-anat-static.is-zangfu .tcm-anat-static-panel {
+    width: 100%;
+    height: 100%;
+    max-width: 360px;
+}
+
+.tcm-anat-static-label {
+    flex: 0 0 auto;
+    color: var(--ta-dim);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: center;
+}
+
+.tcm-anat-static-panel svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+    overflow: visible;
+}
+
+.tcm-anat-static-point {
+    cursor: pointer;
+    outline: none;
+}
+
+.tcm-anat-static-point:hover .tcm-anat-static-dot,
+.tcm-anat-static-point:focus-visible .tcm-anat-static-dot {
+    stroke: #ffffff;
+    stroke-width: 2;
+}
+
+.tcm-anat-static-organ {
+    cursor: pointer;
+    outline: none;
+}
+
+.tcm-anat-static-organ:hover ellipse,
+.tcm-anat-static-organ:focus-visible ellipse {
+    stroke: #ffffff;
+}
+
+.tcm-anat-static-organ-label {
+    fill: #0b1220;
+    font-size: 10px;
+    font-weight: 900;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgba(255, 255, 255, 0.72);
+    stroke-width: 2.4px;
+}
+
+/* ---------------- 页脚声明 ---------------- */
+
+.tcm-anat-footer {
+    margin: 10px 2px 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--ta-line);
+    color: var(--ta-dim);
+    font-size: 10.5px;
+    line-height: 1.65;
+}
+
+/* ---------------- 响应式 ---------------- */
+
+@media (max-width: 1023px) {
+    .tcm-anat-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "view"
+            "side"
+            "picker";
+    }
+
+    .tcm-anat-layout.is-zangfu {
+        grid-template-areas:
+            "view"
+            "side";
+    }
+
+    .tcm-anat-layout.is-zangfu .tcm-anat-side {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "organs"
+            "info"
+            "note";
+    }
+
+    .tcm-anat-root.is-page {
+        padding: 8px;
+        border-radius: 16px;
+    }
+
+    .tcm-anat-layout {
+        gap: 9px;
+    }
+
+    .tcm-anat-info-title-row h2 {
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 520px) {
+    .tcm-anat-root.is-page,
+    .tcm-anat-root.is-embedded {
+        padding: 6px;
+    }
+
+    .tcm-anat-canvas-box {
+        height: 360px;
+        border-radius: 13px;
+    }
+
+    .tcm-anat-modebar {
+        align-items: stretch;
+    }
+
+    .tcm-anat-tabs {
+        flex: 1;
+    }
+
+    .tcm-anat-tab {
+        flex: 1;
+        padding: 0 8px;
+    }
+
+    .tcm-anat-legend {
+        flex-wrap: nowrap;
+        padding-bottom: 3px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .tcm-anat-legend-chip {
+        flex: 0 0 auto;
+    }
+
+    .tcm-anat-pointlist {
+        max-height: 230px;
+    }
+
+    .tcm-anat-point-row {
+        grid-template-columns: 8px 35px minmax(0, 1fr) 14px;
+    }
+
+    .tcm-anat-point-region {
+        display: none;
+    }
+
+    .tcm-anat-toolbar {
+        gap: 5px;
+    }
+
+    .tcm-anat-viewtab {
+        min-width: 48px;
+        padding: 0 8px;
+    }
+
+    .tcm-anat-toggle {
+        margin-left: 0;
+    }
+
+    .tcm-anat-static {
+        gap: 5px;
+        padding: 6px;
+    }
+
+    .tcm-anat-info {
+        padding: 11px;
+    }
+
+    .tcm-anat-organ-chips {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tcm-anat-root *,
+    .tcm-anat-root *::before,
+    .tcm-anat-root *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}

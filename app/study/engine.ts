@@ -52,11 +52,31 @@ export function blankOK(user: string, list: string[]): boolean {
     return false;
 }
 
+/**
+ * 关键词的宽松命中：长关键词允许少量虚词/语序差异（如“贯心脉行气血”与
+ * “贯心脉以助心行气血”），用连续二元组覆盖率判断，避免参考答案因为
+ * 多了一个“以助”就被判错。短关键词仍要求直接包含。
+ */
+function looseKeyHit(target: string, key: string): boolean {
+    if (key.length < 4) return false;
+    const grams: string[] = [];
+    for (let i = 0; i < key.length - 1; i++) {
+        grams.push(key.slice(i, i + 2));
+    }
+    if (!grams.length) return false;
+    const hits = grams.filter((gram) => target.includes(gram)).length;
+    return hits / grams.length >= 0.6;
+}
+
 /** 简答/名词解释命中到的关键词 */
 export function kwHit(text: string, keys: string[]): string[] {
     const target = norm(text);
     if (!target) return [];
-    return (keys ?? []).filter((key) => target.includes(norm(key)));
+    return (keys ?? []).filter((key) => {
+        const normalized = norm(key);
+        if (!normalized) return false;
+        return target.includes(normalized) || looseKeyHit(target, normalized);
+    });
 }
 
 export function keywordRatio(text: string, keys: string[]): number {
@@ -392,9 +412,42 @@ export function cardStatsFromMeta(
     };
 }
 
-export function daysLeft(examDate?: string): number | null {
+const DAY_MS = 86_400_000;
+
+/**
+ * 距考试日期的日历天数（不是按 24 小时向上取整）。
+ * 有 ISO 日期/时区时按考试所在时区的日历日计算，避免考试当天上午还显示
+ * “剩 1 天”；没有时区信息时退回本地日历日。考试已过时返回 0。
+ */
+export function daysLeft(examDate?: string, now = Date.now()): number | null {
     if (!examDate) return null;
+    const match =
+        /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?/.exec(
+            examDate,
+        );
+    if (match) {
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const examUtc = Date.UTC(year, month - 1, day);
+        if (!Number.isFinite(examUtc)) return null;
+        const zone = match[6];
+        let nowInZone = now;
+        if (zone) {
+            const sign = zone.startsWith("-") ? -1 : 1;
+            const hours = zone === "Z" ? 0 : Number(zone.slice(1, 3));
+            const minutes = zone === "Z" ? 0 : Number(zone.slice(-2));
+            nowInZone = now + sign * (hours * 60 + minutes) * 60_000;
+        }
+        const current = new Date(nowInZone);
+        const todayUtc = Date.UTC(
+            current.getUTCFullYear(),
+            current.getUTCMonth(),
+            current.getUTCDate(),
+        );
+        return Math.max(0, Math.round((examUtc - todayUtc) / DAY_MS));
+    }
     const target = new Date(examDate).getTime();
     if (Number.isNaN(target)) return null;
-    return Math.max(0, Math.ceil((target - Date.now()) / 86400000));
+    return Math.max(0, Math.ceil((target - now) / DAY_MS));
 }

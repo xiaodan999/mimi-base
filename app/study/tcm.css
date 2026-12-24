@@ -1,0 +1,729 @@
+/* ==========================================================================
+   中医护理 · 科目专属组件（闪卡 / 计划 / 视觉中心 / 资料卡）
+   随对应 lazy chunk 加载，不进入首屏 CSS。
+   ========================================================================== */
+
+/* ---------------- 首页资料卡 ---------------- */
+
+.tcm-ref-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tcm-ref-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--card2);
+}
+
+.tcm-ref-list b {
+    font-size: 12px;
+}
+
+.tcm-ref-list span {
+    font-size: 11.5px;
+    color: var(--ink3);
+    line-height: 1.55;
+}
+
+/* ---------------- 互动闪卡 ---------------- */
+
+.tcm-fc-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--ink2);
+}
+
+.tcm-fc-stats b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.tcm-fc-filters {
+    margin-bottom: 2px;
+}
+
+.tcm-fc-tools {
+    margin: 12px 0 8px;
+    gap: 8px;
+}
+
+.tcm-fc-progress {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--line);
+    margin-bottom: 10px;
+}
+
+.tcm-fc-progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand);
+    transition: width 0.35s ease;
+}
+
+.tcm-fc-empty {
+    padding: 26px 16px;
+}
+
+.tcm-fc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.tcm-fc-flip {
+    display: block;
+    width: 100%;
+    height: 430px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+.tcm-fc-flip .flip-in {
+    display: block;
+}
+
+.tcm-fc-flip .face {
+    border-radius: 20px;
+    padding: 18px;
+    overflow: auto;
+}
+
+.tcm-fc-flip .face-front {
+    background: linear-gradient(150deg, #0f766e, #0e7490 60%, #0f4c5c);
+}
+
+.tcm-fc-front-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    margin-bottom: 14px;
+}
+
+.tcm-fc-flip .face-front .term {
+    font-size: 23px;
+}
+
+.tcm-fc-flip .face-back .bt {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--brand);
+    margin-bottom: 6px;
+}
+
+.tcm-fc-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.tcm-fc-points li {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 5px;
+}
+
+.tcm-fc-points li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.68em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--brand);
+}
+
+.tcm-fc-memo {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--brand) 9%, transparent);
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.tcm-fc-trap {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--no-bg);
+    color: var(--no);
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.tcm-fc-actions {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr 1fr;
+    gap: 8px;
+}
+
+.tcm-fc-rate {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 13px;
+}
+
+.tcm-fc-rate.bad {
+    color: var(--no);
+    border-color: color-mix(in srgb, var(--no) 40%, transparent);
+}
+
+.tcm-fc-rate.ok {
+    background: var(--ok);
+    color: #fff;
+}
+
+.tcm-fc-rate.skip {
+    color: var(--ink2);
+}
+
+/* ---------------- 备考计划 ---------------- */
+
+.tcm-plan-hero {
+    background:
+        radial-gradient(
+            120% 140% at 100% 0%,
+            color-mix(in srgb, var(--brand) 16%, transparent),
+            transparent 55%
+        ),
+        var(--panel);
+}
+
+.tcm-plan-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--brand);
+}
+
+.tcm-plan-count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 74px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--brand) 10%, transparent);
+    color: var(--brand);
+}
+
+.tcm-plan-count b {
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.tcm-plan-count span {
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tcm-plan-minutes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+}
+
+.tcm-plan-minutes button {
+    padding: 7px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink2);
+}
+
+.tcm-plan-minutes button.on {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+}
+
+.tcm-plan-passed {
+    border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+
+.tcm-plan-phases {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.tcm-plan-phase {
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    box-shadow: var(--sh);
+}
+
+.tcm-plan-phase b {
+    font-size: 12.5px;
+}
+
+.tcm-plan-today {
+    border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    box-shadow: var(--sh2);
+}
+
+.tcm-plan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tcm-plan-day {
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: var(--sh);
+    overflow: hidden;
+}
+
+.tcm-plan-day.today {
+    border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+.tcm-plan-day.exam {
+    border-color: color-mix(in srgb, var(--no) 35%, transparent);
+}
+
+.tcm-plan-day-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.tcm-plan-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: var(--card2);
+}
+
+.tcm-plan-date b {
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.tcm-plan-date small {
+    font-size: 10px;
+    color: var(--ink3);
+}
+
+.tcm-plan-day-title {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.tcm-plan-day-focus {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ink3);
+    line-height: 1.5;
+}
+
+.tcm-plan-day-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--brand);
+}
+
+.tcm-plan-day-side small {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink3);
+}
+
+.tcm-plan-caret {
+    flex: 0 0 auto;
+    color: var(--ink3);
+    font-size: 13px;
+}
+
+.tcm-plan-day-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 10px 10px;
+}
+
+.tcm-plan-task {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: var(--card2);
+    text-decoration: none;
+    color: inherit;
+}
+
+.tcm-plan-task:active {
+    background: color-mix(in srgb, var(--brand) 10%, var(--card2));
+}
+
+.tcm-plan-task-min {
+    flex: 0 0 auto;
+    min-width: 34px;
+    padding: 2px 5px;
+    border-radius: 7px;
+    background: var(--panel);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--brand);
+}
+
+.tcm-plan-task b {
+    display: block;
+    font-size: 12.5px;
+}
+
+.tcm-plan-task span span,
+.tcm-plan-task .min-w-0 > span {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink3);
+}
+
+.tcm-plan-go {
+    flex: 0 0 auto;
+    align-self: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.tcm-plan-tips {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--ink2);
+}
+
+.tcm-plan-tips li + li {
+    margin-top: 5px;
+}
+
+@media (max-width: 420px) {
+    .tcm-plan-phases {
+        grid-template-columns: 1fr;
+    }
+
+    .tcm-fc-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .tcm-fc-rate.skip {
+        grid-column: 1 / -1;
+        order: 3;
+    }
+}
+
+/* ---------------- 视觉学习中心 ---------------- */
+
+.tcm-visual-hero {
+    background:
+        radial-gradient(
+            120% 140% at 100% 0%,
+            color-mix(in srgb, var(--brand) 18%, transparent),
+            transparent 55%
+        ),
+        var(--panel);
+}
+
+.tcm-visual-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+    scrollbar-width: none;
+}
+
+.tcm-visual-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.tcm-visual-tabs button {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    color: var(--ink2);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tcm-visual-tabs button.on {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+}
+
+.tcm-visual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+    .tcm-visual-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.tcm-visual-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 11px;
+    border-radius: 14px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    box-shadow: var(--sh);
+    text-align: left;
+    transition:
+        border-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.tcm-visual-tile:active {
+    transform: scale(0.985);
+}
+
+.tcm-visual-tile.on {
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 6%, var(--panel));
+}
+
+.tcm-visual-icon {
+    font-size: 21px;
+    line-height: 1.2;
+}
+
+.tcm-visual-tile b {
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.tcm-visual-tile span:last-child {
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--ink3);
+}
+
+.tcm-visual-stage {
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    box-shadow: var(--sh);
+    margin-bottom: 12px;
+}
+
+.tcm-visual-loading {
+    padding: 24px 0;
+    text-align: center;
+}
+
+.tcm-visual-3d {
+    margin-top: 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    background: #0b1220;
+    min-height: 360px;
+}
+
+.tcm-visual-3d > * {
+    min-height: 360px;
+}
+
+/* ---------------- 考前冲刺手册 ---------------- */
+
+.tcm-revision-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tcm-revision-block {
+    margin-bottom: 0;
+}
+
+.tcm-revision-block h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--brand);
+}
+
+.tcm-revision-block ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--ink2);
+}
+
+.tcm-revision-block li + li {
+    margin-top: 4px;
+}
+
+.tcm-confused-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.tcm-confused-row .st-chip {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.tcm-confused-row p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink2);
+}
+
+.tcm-confused-key {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--brand) 9%, transparent);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.tcm-revision-memo {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.tcm-check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.tcm-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink2);
+}
+
+.tcm-check-item.on {
+    border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+    background: color-mix(in srgb, var(--ok) 8%, var(--panel));
+    color: var(--ink);
+}
+
+.tcm-check-box {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line);
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.tcm-check-item.on .tcm-check-box {
+    background: var(--ok);
+    border-color: var(--ok);
+}
+
+@media print {
+    .tcm-no-print,
+    .study-tabs,
+    .study-shell > div:first-child {
+        display: none !important;
+    }
+
+    .tcm-revision,
+    .tcm-revision-sheet,
+    .tcm-revision-confused {
+        display: block !important;
+    }
+
+    .tcm-revision .st-card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    .study-root {
+        background: #fff !important;
+        color: #000 !important;
+    }
+}

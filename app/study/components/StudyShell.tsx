@@ -10,7 +10,9 @@ import PageHeader from "@/components/PageHeader";
 import type { StudySubject } from "../types";
 import { useStudy } from "./StudyContext";
 
-const TABS = [
+type Tab = { key: string; label: string };
+
+const BASE_TABS: Tab[] = [
     { key: "home", label: "首页" },
     { key: "cards", label: "知识卡" },
     { key: "quiz", label: "刷题" },
@@ -18,7 +20,26 @@ const TABS = [
     { key: "exam", label: "模拟考" },
     { key: "terms", label: "背名解" },
     { key: "wrong", label: "错题" },
-] as const;
+];
+
+function tabsFor(subject: StudySubject): Tab[] {
+    const features = new Set(subject.features ?? []);
+    const tabs: Tab[] = [];
+    for (const tab of BASE_TABS) {
+        if (tab.key === "games") {
+            if (features.has("visual")) {
+                tabs.push({ key: "visual", label: "视觉" });
+            }
+            tabs.push(tab);
+            continue;
+        }
+        if (tab.key === "terms" && features.has("flashcards")) {
+            tabs.push({ key: "flashcards", label: "闪卡" });
+        }
+        tabs.push(tab);
+    }
+    return tabs;
+}
 
 export default function StudyShell({
     subject,
@@ -30,6 +51,7 @@ export default function StudyShell({
     const { saving, error, offline } = useStudy();
     const { pathname } = useLocation();
     const base = `/study/${subject.id}`;
+    const tabs = tabsFor(subject);
 
     return (
         <div className="study-root study-shell">
@@ -64,8 +86,11 @@ export default function StudyShell({
                 />
             </div>
 
-            <nav className="study-tabs mx-auto mt-2 w-full max-w-md lg:max-w-2xl">
-                {TABS.map((tab) => {
+            <nav
+                className="study-tabs mx-auto mt-2 w-full max-w-md lg:max-w-2xl"
+                aria-label="科目板块"
+            >
+                {tabs.map((tab) => {
                     const active =
                         tab.key === "home"
                             ? pathname === base || pathname === `${base}/`

@@ -10,10 +10,20 @@ import { EmptyState } from "@/components/EmptyState";
 // 不再被 section 路由静态拖进来（打开知识卡 / 刷题时不会下载 1743 行游戏样式）。
 const CardsSection = lazy(() => import("@/app/study/components/CardsSection"));
 const ExamSection = lazy(() => import("@/app/study/components/ExamSection"));
+const FlashcardsSection = lazy(
+    () => import("@/app/study/components/FlashcardsSection"),
+);
 const MemoSection = lazy(() => import("@/app/study/components/MemoSection"));
+const PlanSection = lazy(() => import("@/app/study/components/PlanSection"));
 const QuizSection = lazy(() => import("@/app/study/components/QuizSection"));
 const TermsSection = lazy(() => import("@/app/study/components/TermsSection"));
 const WrongSection = lazy(() => import("@/app/study/components/WrongSection"));
+const TcmRevisionSection = lazy(
+    () => import("@/app/study/components/TcmRevisionSection"),
+);
+const TcmVisualCenter = lazy(
+    () => import("@/app/study/components/visuals/TcmVisualCenter"),
+);
 const GameHub = lazy(() => import("@/app/study/games/GameHub"));
 const WardHazardGame = lazy(
     () => import("@/app/study/games/ward/WardHazardGame"),
@@ -24,6 +34,18 @@ const BloodRoomGame = lazy(
 const DefibGame = lazy(() => import("@/app/study/games/defib/DefibGame"));
 const SkinGame = lazy(() => import("@/app/study/games/skin/SkinGame"));
 const ShiftGame = lazy(() => import("@/app/study/games/shift/ShiftGame"));
+const TcmAnatomyGame = lazy(
+    () => import("@/app/study/games/tcm/anatomy/TcmAnatomyGame"),
+);
+const TcmFiveElementsGame = lazy(
+    () => import("@/app/study/games/tcm/five/FiveElementsGame"),
+);
+const TcmSyndromeGame = lazy(
+    () => import("@/app/study/games/tcm/syndrome/SyndromeGame"),
+);
+const TcmTechniqueGame = lazy(
+    () => import("@/app/study/games/tcm/techniques/TechniqueExplorerGame"),
+);
 
 export const Route = createFileRoute(
     "/_protected/_main/study/$subjectId/$section",
@@ -86,7 +108,7 @@ function BossLocked() {
 function Section() {
     const { section } = Route.useParams();
     const { m, quick, game, card } = Route.useSearch();
-    const { progress } = useStudy();
+    const { subject, progress } = useStudy();
 
     let content: ReactNode;
     switch (section) {
@@ -97,7 +119,17 @@ function Section() {
             content = <QuizSection quick={Boolean(quick)} />;
             break;
         case "games":
-            if (game === "ward-hazard") {
+            if (game === "tcm-anatomy") {
+                content = <TcmAnatomyGame mode="meridian" />;
+            } else if (game === "tcm-zangfu") {
+                content = <TcmAnatomyGame mode="zangfu" />;
+            } else if (game === "tcm-five") {
+                content = <TcmFiveElementsGame />;
+            } else if (game === "tcm-syndrome") {
+                content = <TcmSyndromeGame />;
+            } else if (game === "tcm-techniques") {
+                content = <TcmTechniqueGame />;
+            } else if (game === "ward-hazard") {
                 content = <WardHazardGame />;
             } else if (game === "blood-room") {
                 content = <BloodRoomGame />;
@@ -127,7 +159,42 @@ function Section() {
             content = <WrongSection />;
             break;
         case "memo":
-            content = <MemoSection />;
+            content =
+                subject.id === "tcm-nursing" ? (
+                    <TcmRevisionSection />
+                ) : (
+                    <MemoSection />
+                );
+            break;
+        case "visual":
+            content = subject.features?.includes("visual") ? (
+                <TcmVisualCenter />
+            ) : (
+                <EmptyState
+                    bare
+                    className="px-6 py-12"
+                    description="这个科目没有配置视觉学习中心"
+                    icon={
+                        <span
+                            aria-hidden="true"
+                            className="text-2xl leading-none"
+                        >
+                            🎨
+                        </span>
+                    }
+                    title={
+                        <span className="text-[15px] font-extrabold">
+                            暂无视觉演示
+                        </span>
+                    }
+                />
+            );
+            break;
+        case "flashcards":
+            content = <FlashcardsSection />;
+            break;
+        case "plan":
+            content = <PlanSection />;
             break;
         default:
             content = (

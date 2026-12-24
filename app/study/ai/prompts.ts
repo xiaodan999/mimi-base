@@ -16,7 +16,9 @@ import type {
     StudySubject,
 } from "@/app/study/types";
 
-const SYSTEM = systemPrompt("学习搭子，擅长护理质控考试", "");
+function systemFor(subject: StudySubject): string {
+    return systemPrompt(`学习搭子，擅长${subject.title}考试`, "");
+}
 
 function stripHtml(value: string): string {
     return value
@@ -165,7 +167,7 @@ export function explainCardMessages(
     modName?: string,
 ): AiMessage[] {
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(subject) },
         {
             role: "user",
             content: `${subjectBrief(subject)}\n\n${cardToText(card, modName)}\n\n请把这张知识卡讲给我听，按下面四段，每段一两句话：\n1. 一句话本质：\n2. 生活里的比喻：\n3. 考试会怎么考：\n4. 最容易错的点：\n不要照抄原文，总字数 350 字以内。`,
@@ -197,7 +199,7 @@ export function diagnoseWrongMessages(
     modName?: string,
 ): AiMessage[] {
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(subject) },
         {
             role: "user",
             content: `${subjectBrief(subject)}\n\n${itemToText(item, modName)}\n\n${fenceUntrusted("学生选的答案", userAnswerText(item, answer))}\n\n请做一次「错题验尸」，分四段：\n1. 他为什么会选这个答案（推测误解）\n2. 正确思路是什么\n3. 下次看到什么信号要警惕\n4. 一句话记忆钩子\n如果学生没作答，就分析这道题最常见的误解。总字数 300 字以内。`,
@@ -233,7 +235,7 @@ export function gradeMessages(
     modName?: string,
 ): AiMessage[] {
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(subject) },
         {
             role: "user",
             content: `${subjectBrief(subject)}\n\n${itemToText(item, modName)}\n\n${fenceUntrusted("学生的作答", userAnswerText(item, answer))}\n\n请按考试踩分点批改，严格但别打击人。只输出 JSON，不要 markdown：\n{"score":0到100的整数,"hit":["答到的得分点"],"miss":["漏掉的得分点"],"comment":"两三句点评，先肯定再指出问题","modelAnswer":"一份能拿满分的参考答案"}`,
@@ -259,7 +261,7 @@ export function variantMessages(
     modName?: string,
 ): AiMessage[] {
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(subject) },
         {
             role: "user",
             content: `${subjectBrief(subject)}\n\n${itemToText(item, modName)}\n\n基于这道题，生成 3 道同考点的变式题。要求：换情境、换问法、换干扰项，不要和原题一模一样。只输出 JSON：\n{"items":[{"type":"single","stem":"...","options":["选项内容1","选项内容2","选项内容3","选项内容4"],"answer":0,"exp":"..."}]}\ntype 只能是 single 或 multi；multi 的 answer 是下标数组；options 必须 4 个，只写内容不要带 A/B/C/D 前缀；answer 必须在范围内。`,
@@ -287,11 +289,15 @@ export function planMessages(
     progress: Progress,
     minutes: number,
 ): AiMessage[] {
+    const extra = (subject.features ?? []).includes("visual")
+        ? "|visual|flashcards|plan"
+        : "";
+    const sections = `cards|quiz|exam|terms|wrong|memo|games${extra}`;
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(subject) },
         {
             role: "user",
-            content: `${subjectBrief(subject)}\n\n${progressBrief(subject, progress)}\n\n请安排今天 ${minutes} 分钟的学习计划。只输出 JSON：\n{"greeting":"一句开场","focus":"今天的重点","minutes":${minutes},"tasks":[{"title":"任务","why":"为什么做","section":"cards|quiz|exam|terms|wrong|memo|games","module":"模块 id，没有就空字符串"}],"tip":"一句提醒"}\n3 到 5 个任务，按优先级排，必须能在 ${minutes} 分钟内完成；section 只能从给定值里选，module 必须是上面出现过的模块 id。`,
+            content: `${subjectBrief(subject)}\n\n${progressBrief(subject, progress)}\n\n请安排今天 ${minutes} 分钟的学习计划。只输出 JSON：\n{"greeting":"一句开场","focus":"今天的重点","minutes":${minutes},"tasks":[{"title":"任务","why":"为什么做","section":"${sections}","module":"模块 id，没有就空字符串"}],"tip":"一句提醒"}\n3 到 5 个任务，按优先级排，必须能在 ${minutes} 分钟内完成；section 只能从给定值里选，module 必须是上面出现过的模块 id。`,
         },
     ];
 }
@@ -303,7 +309,7 @@ export function weeklyMessages(
     progress: Progress,
 ): AiMessage[] {
     return [
-        { role: "system", content: SYSTEM },
+        { role: "system", content: systemFor(subject) },
         {
             role: "user",
             content: `${subjectBrief(subject)}\n\n${progressBrief(subject, progress)}\n\n请用学习搭子的口吻写一份本周学习周报：\n- 先给一句有情绪的总结\n- 指出 1-2 个真实薄弱点（引用上面的数据，不要编）\n- 给下周 3 条具体可执行的建议\n用 markdown 小标题和列表，400 字以内。`,

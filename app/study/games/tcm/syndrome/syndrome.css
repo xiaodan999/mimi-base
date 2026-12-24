@@ -1,0 +1,1380 @@
+/* ==========================================================================
+   《辨证模拟》· 中医护理辨证施护情景游戏
+   沿用 games.css 的深色「游戏卡带」视觉；所有类名以 syn- 前缀隔离。
+   面板自带深色 token，在浅色 / 深色应用主题下都保持清晰对比。
+   ========================================================================== */
+
+.syn-game {
+    --syn-bg: #08131c;
+    --syn-panel: #0f1d2b;
+    --syn-panel-2: #152a3a;
+    --syn-line: #1f3a4d;
+    --syn-line-2: #2c5068;
+    --syn-ink: #e6f1f5;
+    --syn-muted: #9db4c4;
+    --syn-dim: #7b95a7;
+    --syn-accent: #34d399;
+    --syn-accent-2: #2dd4bf;
+    --syn-accent-ink: #04231a;
+    --syn-ok: #34d399;
+    --syn-warn: #fbbf24;
+    --syn-bad: #fb7185;
+    --syn-violet: #a78bfa;
+    --syn-sky: #38bdf8;
+
+    /* 把 games.css 的 token 映射到本游戏配色，ResultPanel / g-btn 自动继承 */
+    --g-bg: var(--syn-bg);
+    --g-panel: var(--syn-panel);
+    --g-panel2: var(--syn-panel-2);
+    --g-line: var(--syn-line);
+    --g-line2: var(--syn-line-2);
+    --g-ink: var(--syn-ink);
+    --g-muted: var(--syn-muted);
+    --g-dim: var(--syn-dim);
+    --g-accent: var(--syn-accent);
+    --g-ok: var(--syn-ok);
+    --g-warn: var(--syn-warn);
+    --g-bad: var(--syn-bad);
+
+    padding: 10px;
+    border: 1px solid var(--syn-line);
+    border-radius: 20px;
+    background:
+        radial-gradient(
+            120% 100% at 100% 0%,
+            rgba(52, 211, 153, 0.13),
+            transparent 55%
+        ),
+        radial-gradient(
+            90% 80% at 0% 100%,
+            rgba(45, 212, 191, 0.08),
+            transparent 55%
+        ),
+        var(--syn-bg);
+    box-shadow: 0 24px 50px -34px rgba(2, 8, 23, 0.95);
+    color: var(--syn-ink);
+    font-size: 13px;
+    scroll-margin-top: 64px;
+}
+
+.syn-game *,
+.syn-game *::before,
+.syn-game *::after {
+    box-sizing: border-box;
+}
+
+.syn-game button {
+    font-family: inherit;
+}
+
+/* ---------------- 按钮 ---------------- */
+
+.syn-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 12px;
+    background: var(--syn-panel-2);
+    color: var(--syn-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.syn-btn:hover {
+    border-color: var(--syn-accent);
+}
+
+.syn-btn:active {
+    transform: scale(0.98);
+}
+
+.syn-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.syn-btn.primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, #6ee7b7, #34d399);
+    color: var(--syn-accent-ink);
+    box-shadow: 0 8px 24px -14px rgba(52, 211, 153, 0.9);
+}
+
+.syn-btn.primary:hover {
+    background: linear-gradient(135deg, #a7f3d0, #6ee7b7);
+}
+
+.syn-btn.lg {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 14.5px;
+}
+
+.syn-btn:focus-visible,
+.syn-symptom:focus-visible,
+.syn-option:focus-visible,
+.syn-back:focus-visible {
+    outline: 2px solid var(--syn-accent);
+    outline-offset: 2px;
+}
+
+/* ---------------- 开场 ---------------- */
+
+.syn-intro {
+    position: relative;
+    display: flex;
+    min-height: 540px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 20px;
+    border: 1px solid var(--syn-line);
+    border-radius: 16px;
+    background:
+        radial-gradient(
+            100% 90% at 50% 0%,
+            rgba(52, 211, 153, 0.2),
+            transparent 60%
+        ),
+        radial-gradient(
+            80% 70% at 100% 100%,
+            rgba(45, 212, 191, 0.12),
+            transparent 60%
+        ),
+        var(--syn-bg);
+}
+
+.syn-intro::before {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+    content: "";
+    -webkit-mask-image: radial-gradient(
+        circle at 50% 40%,
+        black,
+        transparent 72%
+    );
+    mask-image: radial-gradient(circle at 50% 40%, black, transparent 72%);
+    pointer-events: none;
+}
+
+.syn-intro-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(2px);
+    pointer-events: none;
+}
+
+.syn-intro-orb.one {
+    top: -90px;
+    right: -70px;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(
+        circle,
+        rgba(52, 211, 153, 0.22),
+        transparent 68%
+    );
+}
+
+.syn-intro-orb.two {
+    bottom: -100px;
+    left: -80px;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(
+        circle,
+        rgba(56, 189, 248, 0.16),
+        transparent 68%
+    );
+}
+
+.syn-intro-card {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 760px);
+    padding: 26px 24px;
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    border-radius: 22px;
+    background: rgba(8, 19, 28, 0.86);
+    box-shadow: 0 30px 60px -40px #000;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.syn-intro-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.syn-kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--syn-accent);
+    text-transform: uppercase;
+}
+
+.syn-intro-card h1 {
+    margin: 10px 0 10px;
+    font-size: clamp(34px, 6vw, 46px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.syn-intro-lead {
+    max-width: 620px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--syn-muted);
+}
+
+.syn-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.syn-flow-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 999px;
+    background: rgba(21, 42, 58, 0.82);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--syn-ink);
+}
+
+.syn-flow-step:not(:last-child)::after {
+    margin-left: 2px;
+    content: "→";
+    color: var(--syn-accent);
+}
+
+.syn-intro-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.syn-stat {
+    min-width: 96px;
+    flex: 1;
+    padding: 9px 11px;
+    border: 1px solid var(--syn-line);
+    border-radius: 12px;
+    background: rgba(15, 29, 43, 0.78);
+}
+
+.syn-stat b {
+    display: block;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--syn-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.syn-stat span {
+    display: block;
+    margin-top: 3px;
+    font-size: 9.5px;
+    color: var(--syn-dim);
+}
+
+.syn-intro-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.syn-intro-panel {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--syn-line);
+    border-radius: 14px;
+    background: rgba(15, 29, 43, 0.82);
+}
+
+.syn-intro-panel h2 {
+    margin: 0 0 9px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--syn-accent-2);
+    text-transform: uppercase;
+}
+
+.syn-intro-list {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.syn-intro-list li {
+    display: flex;
+    gap: 7px;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: var(--syn-muted);
+}
+
+.syn-intro-list li::before {
+    flex: 0 0 auto;
+    content: "✓";
+    font-weight: 900;
+    color: var(--syn-accent);
+}
+
+.syn-map {
+    display: grid;
+    gap: 9px;
+}
+
+.syn-map-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.syn-map-label {
+    min-width: 44px;
+    margin-right: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--syn-dim);
+}
+
+.syn-map-chip {
+    padding: 3px 7px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 999px;
+    background: var(--syn-panel-2);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--syn-ink);
+}
+
+.syn-map-chip.accent {
+    border-color: rgba(52, 211, 153, 0.4);
+    background: rgba(52, 211, 153, 0.1);
+    color: var(--syn-accent);
+}
+
+.syn-map-chip.violet {
+    border-color: rgba(167, 139, 250, 0.4);
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--syn-violet);
+}
+
+.syn-intro-actions {
+    margin-top: 16px;
+}
+
+.syn-intro-note {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px dashed var(--syn-line);
+    font-size: 10px;
+    line-height: 1.7;
+    color: var(--syn-dim);
+}
+
+/* ---------------- 顶栏 / 进度 ---------------- */
+
+.syn-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 2px 10px;
+    border-bottom: 1px solid var(--syn-line);
+}
+
+.syn-back {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 11px;
+    background: var(--syn-panel-2);
+    color: var(--syn-ink);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.syn-back:hover {
+    border-color: var(--syn-accent);
+}
+
+.syn-title {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.syn-title b {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.syn-title span {
+    font-size: 10.5px;
+    color: var(--syn-dim);
+}
+
+.syn-count {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 10px;
+    background: var(--syn-panel-2);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--syn-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.syn-progress {
+    height: 4px;
+    margin: 8px 2px 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #1b3040;
+}
+
+.syn-progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--syn-accent-2), var(--syn-accent));
+    transition: width 0.3s ease;
+}
+
+/* ---------------- 病例卡 ---------------- */
+
+.syn-case {
+    padding: 14px;
+    border: 1px solid var(--syn-line);
+    border-radius: 16px;
+    background:
+        linear-gradient(135deg, rgba(52, 211, 153, 0.08), transparent 55%),
+        var(--syn-panel);
+}
+
+.syn-case-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.syn-case-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.1);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--syn-accent);
+}
+
+.syn-case h2 {
+    margin: 7px 0 0;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.syn-case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+.syn-case-tags span {
+    padding: 4px 8px;
+    border: 1px solid var(--syn-line);
+    border-radius: 999px;
+    background: var(--syn-panel-2);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--syn-muted);
+}
+
+.syn-history {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #cfe0e8;
+}
+
+.syn-vitals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px dashed var(--syn-line);
+    border-radius: 10px;
+    background: rgba(8, 19, 28, 0.5);
+    font-size: 10.5px;
+    color: var(--syn-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.syn-vitals-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--syn-accent-2);
+    text-transform: uppercase;
+}
+
+/* ---------------- 症状圈选 ---------------- */
+
+.syn-block {
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid var(--syn-line);
+    border-radius: 16px;
+    background: var(--syn-panel);
+}
+
+.syn-block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.syn-block-head > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.syn-step-tag {
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 8px;
+    background: rgba(52, 211, 153, 0.12);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--syn-accent);
+    vertical-align: middle;
+}
+
+.syn-block h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+}
+
+.syn-block-hint {
+    font-size: 10.5px;
+    color: var(--syn-dim);
+}
+
+.syn-symptoms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.syn-symptom {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 999px;
+    background: var(--syn-panel-2);
+    color: var(--syn-ink);
+    font-size: 11.5px;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.15s ease;
+}
+
+.syn-symptom:hover {
+    border-color: var(--syn-accent);
+    background: rgba(52, 211, 153, 0.08);
+}
+
+.syn-symptom:active {
+    transform: scale(0.98);
+}
+
+.syn-symptom:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.syn-symptom-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    border: 1px solid #4b6b80;
+    border-radius: 999px;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.syn-symptom.picked {
+    border-color: var(--syn-accent);
+    background: rgba(52, 211, 153, 0.12);
+}
+
+.syn-symptom.picked .syn-symptom-dot {
+    border-color: var(--syn-accent);
+    background: var(--syn-accent);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+.syn-symptom.key-picked {
+    border-color: rgba(52, 211, 153, 0.7);
+    background: rgba(52, 211, 153, 0.16);
+    color: #d1fae5;
+}
+
+.syn-symptom.key-picked .syn-symptom-dot {
+    border-color: var(--syn-ok);
+    background: var(--syn-ok);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+}
+
+.syn-symptom.key-missed {
+    border-color: rgba(251, 113, 133, 0.7);
+    background: rgba(251, 113, 133, 0.1);
+    color: #ffe4e6;
+}
+
+.syn-symptom.key-missed .syn-symptom-dot {
+    border-color: var(--syn-bad);
+    background: var(--syn-bad);
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18);
+}
+
+.syn-symptom-tag {
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.18);
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--syn-ok);
+    white-space: nowrap;
+}
+
+.syn-symptom.key-missed .syn-symptom-tag {
+    background: rgba(251, 113, 133, 0.18);
+    color: var(--syn-bad);
+}
+
+.syn-symptom-note {
+    margin: 9px 0 0;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--syn-dim);
+}
+
+/* ---------------- 选项 ---------------- */
+
+.syn-answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.syn-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--syn-line);
+    border-radius: 16px;
+    background: var(--syn-panel);
+}
+
+.syn-legend {
+    padding: 0 7px;
+    background: var(--syn-panel);
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--syn-ink);
+}
+
+.syn-legend .syn-step-tag {
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+}
+
+.syn-options {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.syn-option {
+    display: block;
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 12px;
+    background: var(--syn-panel-2);
+    color: var(--syn-ink);
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        transform 0.15s ease;
+}
+
+.syn-option:hover {
+    border-color: var(--syn-accent);
+    background: rgba(52, 211, 153, 0.07);
+}
+
+.syn-option:active {
+    transform: scale(0.99);
+}
+
+.syn-option:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.syn-option.picked {
+    border-color: var(--syn-accent);
+    background: rgba(52, 211, 153, 0.1);
+}
+
+.syn-option.correct {
+    border-color: rgba(52, 211, 153, 0.75);
+    background: rgba(52, 211, 153, 0.13);
+}
+
+.syn-option.wrong {
+    border-color: rgba(251, 113, 133, 0.75);
+    background: rgba(251, 113, 133, 0.1);
+}
+
+.syn-option-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.syn-option-letter {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 7px;
+    background: rgba(8, 19, 28, 0.5);
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--syn-muted);
+}
+
+.syn-option.picked .syn-option-letter {
+    border-color: var(--syn-accent);
+    color: var(--syn-accent);
+}
+
+.syn-option.correct .syn-option-letter {
+    border-color: var(--syn-ok);
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--syn-ok);
+}
+
+.syn-option.wrong .syn-option-letter {
+    border-color: var(--syn-bad);
+    background: rgba(251, 113, 133, 0.18);
+    color: var(--syn-bad);
+}
+
+.syn-option-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.syn-option-label {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: var(--syn-ink);
+}
+
+.syn-option-detail {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--syn-muted);
+}
+
+.syn-option-mark {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--syn-ok);
+    white-space: nowrap;
+}
+
+.syn-option-mark.bad {
+    border-color: rgba(251, 113, 133, 0.45);
+    background: rgba(251, 113, 133, 0.14);
+    color: var(--syn-bad);
+}
+
+.syn-option-why {
+    display: block;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--syn-line);
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: #cfe0e8;
+    text-align: left;
+}
+
+.syn-option-why b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--syn-ok);
+}
+
+.syn-option:not(.correct) .syn-option-why b {
+    color: var(--syn-bad);
+}
+
+/* ---------------- 提交区 ---------------- */
+
+.syn-submit-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--syn-line);
+    border-radius: 16px;
+    background: var(--syn-panel);
+    text-align: center;
+}
+
+.syn-ready {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.syn-ready span {
+    padding: 4px 8px;
+    border: 1px solid var(--syn-line);
+    border-radius: 999px;
+    background: var(--syn-panel-2);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--syn-dim);
+}
+
+.syn-ready span.on {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: rgba(52, 211, 153, 0.1);
+    color: var(--syn-ok);
+}
+
+.syn-submit-row .syn-btn {
+    width: min(100%, 360px);
+}
+
+.syn-submit-hint {
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--syn-dim);
+}
+
+/* ---------------- 反馈与解析 ---------------- */
+
+.syn-feedback-anchor {
+    margin-top: 12px;
+    scroll-margin-top: 64px;
+}
+
+.syn-feedback {
+    padding: 14px;
+    border: 1px solid var(--syn-line-2);
+    border-radius: 16px;
+    background: var(--syn-panel);
+    animation: syn-rise 0.28s ease both;
+}
+
+.syn-feedback.ok {
+    border-color: rgba(52, 211, 153, 0.45);
+    background:
+        linear-gradient(180deg, rgba(52, 211, 153, 0.07), transparent 30%),
+        var(--syn-panel);
+}
+
+.syn-feedback.half {
+    border-color: rgba(251, 191, 36, 0.4);
+    background:
+        linear-gradient(180deg, rgba(251, 191, 36, 0.06), transparent 30%),
+        var(--syn-panel);
+}
+
+.syn-feedback.bad {
+    border-color: rgba(251, 113, 133, 0.4);
+    background:
+        linear-gradient(180deg, rgba(251, 113, 133, 0.06), transparent 30%),
+        var(--syn-panel);
+}
+
+.syn-feedback-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.syn-feedback-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(52, 211, 153, 0.16);
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--syn-ok);
+}
+
+.syn-feedback.half .syn-feedback-mark {
+    background: rgba(251, 191, 36, 0.16);
+    color: var(--syn-warn);
+}
+
+.syn-feedback.bad .syn-feedback-mark {
+    background: rgba(251, 113, 133, 0.16);
+    color: var(--syn-bad);
+}
+
+.syn-feedback-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.syn-feedback-copy b {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.syn-feedback-copy span {
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--syn-muted);
+}
+
+.syn-feedback-symptoms {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-left: 10px;
+    border-left: 1px solid var(--syn-line);
+}
+
+.syn-feedback-symptoms b {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--syn-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.syn-feedback-symptoms span {
+    font-size: 9px;
+    color: var(--syn-dim);
+}
+
+.syn-verdicts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.syn-verdict {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 11px;
+    border: 1px solid var(--syn-line);
+    border-radius: 12px;
+    background: var(--syn-panel-2);
+}
+
+.syn-verdict.ok {
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+.syn-verdict.bad {
+    border-color: rgba(251, 113, 133, 0.35);
+}
+
+.syn-verdict-kicker {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--syn-dim);
+}
+
+.syn-verdict b {
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+.syn-verdict > span:last-child {
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--syn-muted);
+}
+
+.syn-verdict.ok > span:last-child {
+    color: var(--syn-ok);
+}
+
+.syn-verdict.bad > span:last-child {
+    color: var(--syn-bad);
+}
+
+.syn-missed {
+    margin: 9px 0 0;
+    padding: 8px 10px;
+    border: 1px dashed rgba(251, 113, 133, 0.35);
+    border-radius: 10px;
+    background: rgba(251, 113, 133, 0.08);
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: #ffe4e6;
+}
+
+.syn-steps {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.syn-step {
+    display: flex;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--syn-line);
+    border-radius: 12px;
+    background: rgba(8, 19, 28, 0.4);
+}
+
+.syn-step-index {
+    flex: 0 0 auto;
+    width: 22px;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--syn-accent);
+}
+
+.syn-step-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.syn-step-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 4px;
+}
+
+.syn-step-title > span {
+    font-size: 13px;
+}
+
+.syn-step-title b {
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.syn-step-title small {
+    margin-left: 2px;
+    font-size: 9.5px;
+    color: var(--syn-dim);
+}
+
+.syn-step-body p {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: #cfe0e8;
+}
+
+.syn-safety {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border: 1px dashed rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.06);
+}
+
+.syn-safety.urgent {
+    border-color: rgba(251, 113, 133, 0.55);
+    background: rgba(251, 113, 133, 0.08);
+}
+
+.syn-safety-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--syn-sky);
+}
+
+.syn-safety.urgent .syn-safety-head {
+    color: var(--syn-bad);
+}
+
+.syn-safety-head b {
+    font-weight: 900;
+}
+
+.syn-safety-badge {
+    margin-left: auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(251, 113, 133, 0.16);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--syn-bad);
+    white-space: nowrap;
+}
+
+.syn-safety p {
+    margin: 6px 0 0;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #cfe0e8;
+}
+
+.syn-next-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.syn-next-row .syn-btn {
+    width: min(100%, 360px);
+}
+
+.syn-next-hint {
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--syn-dim);
+}
+
+/* ---------------- 结算 ---------------- */
+
+.syn-result-wrap .gr-related {
+    border-color: var(--syn-line);
+    background: rgba(52, 211, 153, 0.05);
+}
+
+.syn-result-wrap .gr-related-h,
+.syn-result-wrap .gr-related-more {
+    color: var(--syn-accent);
+}
+
+.syn-result-wrap .g-btn {
+    min-height: 44px;
+}
+
+/* ---------------- 动效 ---------------- */
+
+@keyframes syn-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------------- 响应式 ---------------- */
+
+@media (max-width: 860px) {
+    .syn-answers {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .syn-intro-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .syn-verdicts {
+        grid-template-columns: 1fr;
+    }
+
+    .syn-feedback-head {
+        align-items: flex-start;
+    }
+
+    .syn-feedback-symptoms {
+        align-items: flex-start;
+        padding-left: 0;
+        border-left: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .syn-game {
+        padding: 8px;
+    }
+
+    .syn-intro {
+        min-height: 500px;
+        padding: 12px;
+    }
+
+    .syn-intro-card {
+        padding: 20px 16px;
+    }
+
+    .syn-intro-card h1 {
+        font-size: 34px;
+    }
+
+    .syn-case {
+        padding: 12px;
+    }
+
+    .syn-case h2 {
+        font-size: 17px;
+    }
+
+    .syn-block,
+    .syn-fieldset,
+    .syn-feedback {
+        padding: 12px;
+    }
+
+    .syn-symptom {
+        min-height: 36px;
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+
+    .syn-option {
+        padding: 9px;
+    }
+
+    .syn-step {
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .syn-btn,
+    .syn-symptom,
+    .syn-symptom-dot,
+    .syn-option,
+    .syn-progress i {
+        transition: none;
+    }
+
+    .syn-feedback {
+        animation: none;
+    }
+}

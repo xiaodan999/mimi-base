@@ -8,7 +8,7 @@ import { decideAiRestore } from "@/app/ai/restore";
 import type { AiTask } from "@/app/ai/task-store";
 import { useAiTasks } from "@/app/ai/tasks";
 import { dayKey } from "@/app/study/engine";
-import { gameForModule } from "@/app/study/games/registry";
+import { gameForModule, gamesForSubject } from "@/app/study/games/registry";
 import type { Progress, StudySubject } from "@/app/study/types";
 import { useCurrentUser } from "@/lib/auth";
 
@@ -27,6 +27,9 @@ const SECTIONS = new Set([
     "wrong",
     "memo",
     "games",
+    "visual",
+    "flashcards",
+    "plan",
 ]);
 
 function normalizePlan(
@@ -260,11 +263,21 @@ export default function AiCoachCard({ subject, progress }: Props) {
                                         ? { m: task.module }
                                         : task.section === "games"
                                           ? {
-                                                game: task.module
-                                                    ? (gameForModule(
-                                                          task.module,
-                                                      )?.id ?? "ward-hazard")
-                                                    : "ward-hazard",
+                                                game:
+                                                    (task.module
+                                                        ? gameForModule(
+                                                              task.module,
+                                                              subject.id,
+                                                          )?.id
+                                                        : undefined) ??
+                                                    gamesForSubject(
+                                                        subject.id,
+                                                    ).filter(
+                                                        (game) =>
+                                                            game.status ===
+                                                            "ready",
+                                                    )[0]?.id ??
+                                                    "ward-hazard",
                                             }
                                           : undefined
                                 }

@@ -45,7 +45,19 @@ export const NURSING_QC_META: SubjectMeta = {
     bankCount: 215,
 };
 
-export const SUBJECT_META: SubjectMeta[] = [NURSING_QC_META];
+export const TCM_NURSING_META: SubjectMeta = {
+    id: "tcm-nursing",
+    title: "中医护理",
+    subtitle: "第一季护理理论考试（中医知识）· 模拟练习",
+    kind: "quiz",
+    icon: "🌿",
+    accent: "#0d9488",
+    examDate: "2027-01-12T16:00:00+08:00",
+    cardCount: 108,
+    bankCount: 262,
+};
+
+export const SUBJECT_META: SubjectMeta[] = [NURSING_QC_META, TCM_NURSING_META];
 
 export const KIND_LABEL: Record<SubjectKind, string> = {
     quiz: "题库 · 知识卡",

@@ -1,0 +1,1761 @@
+/* ==========================================================================
+   中医基础理论 · 互动 SVG 小部件
+   全部类名以 tcm-bas- 前缀隔离；颜色取主题变量，浅色 / 深色都可读。
+   ========================================================================== */
+
+/* ---------------- 共用 ---------------- */
+
+.tcm-bas-icon,
+.demo .tcm-bas-icon {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    fill: currentColor;
+}
+
+.tcm-bas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tcm-bas-actions .iw-btn {
+    gap: 5px;
+}
+
+.tcm-bas-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--hair);
+    background: var(--card2);
+}
+
+.tcm-bas-readout-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+}
+
+.tcm-bas-readout-head b {
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.tcm-bas-readout-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.tcm-bas-readout p {
+    margin: 0;
+    color: var(--ink2);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.tcm-bas-readout small {
+    color: var(--ink3);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.tcm-bas-range {
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+/* ---------------- 阴阳消长与转化 ---------------- */
+
+.tcm-bas-yy {
+    --yy-yang: #f59e0b;
+    --yy-yin: #3b82f6;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tcm-bas-yy-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tcm-bas-yy-bg {
+    fill: color-mix(in srgb, var(--brand) 6%, var(--panel));
+    stroke: var(--hair);
+}
+
+.tcm-bas-yy-caption {
+    fill: var(--ink2);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-yy-ring-bg {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 7;
+    opacity: 0.55;
+}
+
+.tcm-bas-yy-ring-yang {
+    fill: none;
+    stroke: var(--yy-yang);
+    stroke-width: 7;
+    transition:
+        stroke-dasharray 0.35s ease,
+        stroke-dashoffset 0.35s ease;
+}
+
+.tcm-bas-yy-ring-yin {
+    fill: none;
+    stroke: var(--yy-yin);
+    stroke-width: 7;
+    transition:
+        stroke-dasharray 0.35s ease,
+        stroke-dashoffset 0.35s ease;
+}
+
+.tcm-bas-yy-taiji {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tcm-bas-spin 28s linear infinite;
+}
+
+.tcm-bas-yy-taiji.is-live {
+    animation-duration: 14s;
+}
+
+.tcm-bas-yy-svg.is-transform .tcm-bas-yy-taiji {
+    animation-duration: 7s;
+}
+
+.tcm-bas-yy-taiji-bg {
+    fill: var(--yy-yang);
+}
+
+.tcm-bas-yy-taiji-yin {
+    fill: var(--yy-yin);
+}
+
+.tcm-bas-yy-eye-yin {
+    fill: var(--yy-yin);
+}
+
+.tcm-bas-yy-eye-yang {
+    fill: var(--yy-yang);
+}
+
+.tcm-bas-yy-taiji-outline {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ink) 28%, transparent);
+    stroke-width: 1.6;
+}
+
+.tcm-bas-yy-swap-ring {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 2;
+    stroke-dasharray: 5 7;
+    opacity: 0.55;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tcm-bas-spin-rev 8s linear infinite;
+}
+
+.tcm-bas-yy-side {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.tcm-bas-yy-pct {
+    fill: var(--ink2);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-yy-slider {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink2);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tcm-bas-yy-slider-end.yin {
+    color: var(--yy-yin);
+}
+
+.tcm-bas-yy-slider-end.yang {
+    color: var(--yy-yang);
+}
+
+.tcm-bas-yy .tcm-bas-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+}
+
+.tcm-bas-yy .tcm-bas-range::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--yy-yin), var(--yy-yang));
+}
+
+.tcm-bas-yy .tcm-bas-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.tcm-bas-yy .tcm-bas-range::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--yy-yin), var(--yy-yang));
+}
+
+.tcm-bas-yy .tcm-bas-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--panel);
+}
+
+/* ---------------- 五行相生相克 ---------------- */
+
+.tcm-bas-fe {
+    --fe-gen: #10b981;
+    --fe-ke: #f97316;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tcm-bas-fe .el-wood {
+    --el-color: #10b981;
+}
+
+.tcm-bas-fe .el-fire {
+    --el-color: #ef4444;
+}
+
+.tcm-bas-fe .el-earth {
+    --el-color: #d97706;
+}
+
+.tcm-bas-fe .el-metal {
+    --el-color: #8b9bb4;
+}
+
+.tcm-bas-fe .el-water {
+    --el-color: #3b82f6;
+}
+
+.tcm-bas-fe-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tcm-bas-fe-bg {
+    fill: color-mix(in srgb, var(--brand) 5%, var(--panel));
+    stroke: var(--hair);
+}
+
+.tcm-bas-fe-caption {
+    fill: var(--ink2);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-fe-edge {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    opacity: 0.55;
+}
+
+.tcm-bas-fe-edge.tcm-bas-gen.focus {
+    stroke: var(--fe-gen);
+    stroke-width: 2.4;
+    opacity: 0.9;
+}
+
+.tcm-bas-fe-edge.tcm-bas-ke.focus {
+    stroke: var(--fe-ke);
+    stroke-width: 2.4;
+    opacity: 0.9;
+}
+
+.tcm-bas-fe-edge.on {
+    stroke-width: 2.4;
+    opacity: 0.7;
+    stroke-dasharray: 6 6;
+    animation: tcm-bas-dash 1.1s linear infinite;
+}
+
+.tcm-bas-fe-edge.tcm-bas-gen.on {
+    stroke: var(--fe-gen);
+}
+
+.tcm-bas-fe-edge.tcm-bas-ke.on {
+    stroke: var(--fe-ke);
+}
+
+.tcm-bas-fe-edge.on.focus {
+    stroke-width: 3;
+    opacity: 1;
+}
+
+.tcm-bas-fe-marker.tcm-bas-gen {
+    fill: var(--fe-gen);
+}
+
+.tcm-bas-fe-marker.tcm-bas-ke {
+    fill: var(--fe-ke);
+}
+
+.tcm-bas-fe-node {
+    cursor: pointer;
+}
+
+.tcm-bas-fe-node-circle {
+    fill: color-mix(in srgb, var(--el-color) 14%, var(--panel));
+    stroke: var(--el-color);
+    stroke-width: 2;
+    transition:
+        fill 0.2s ease,
+        stroke-width 0.2s ease;
+}
+
+.tcm-bas-fe-node.on .tcm-bas-fe-node-circle {
+    fill: color-mix(in srgb, var(--el-color) 28%, var(--panel));
+    stroke-width: 2.6;
+}
+
+.tcm-bas-fe-node-ring {
+    fill: none;
+    stroke: var(--el-color);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+    opacity: 0.65;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tcm-bas-spin 12s linear infinite;
+}
+
+.tcm-bas-fe-node-name {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.tcm-bas-fe-node-organ {
+    fill: var(--ink2);
+    font-size: 8.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-fe-node:focus-visible .tcm-bas-fe-node-circle {
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.tcm-bas-fe-svg.paused * {
+    animation-play-state: paused !important;
+}
+
+.tcm-bas-fe-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    color: var(--ink2);
+    font-size: 10.5px;
+}
+
+.tcm-bas-fe-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tcm-bas-fe-legend i {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    border-top: 2px dashed currentColor;
+}
+
+.tcm-bas-fe-legend i.tcm-bas-gen {
+    color: var(--fe-gen);
+}
+
+.tcm-bas-fe-legend i.tcm-bas-ke {
+    color: var(--fe-ke);
+}
+
+.tcm-bas-fe-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--hair);
+    background: var(--card2);
+}
+
+.tcm-bas-fe-info-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tcm-bas-fe-badge {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--el-color);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.tcm-bas-fe-info-head b {
+    font-size: 13px;
+}
+
+.tcm-bas-fe-info-head small {
+    margin-left: auto;
+    color: var(--ink3);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-fe-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.tcm-bas-fe-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+}
+
+.tcm-bas-fe-facts > div.wide {
+    grid-column: 1 / -1;
+}
+
+.tcm-bas-fe-facts small {
+    color: var(--ink3);
+    font-size: 9.5px;
+    font-weight: 800;
+}
+
+.tcm-bas-fe-facts span {
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.tcm-bas-fe-rel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11.5px;
+    line-height: 1.55;
+}
+
+.tcm-bas-fe-rel p {
+    margin: 0;
+    color: var(--ink2);
+}
+
+.tcm-bas-fe-rel b {
+    color: var(--ink);
+}
+
+.tcm-bas-fe-rel small {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--ink3);
+    font-size: 10px;
+}
+
+/* ---------------- 气血津液关系 ---------------- */
+
+.tcm-bas-qb {
+    --qb-qi: #f59e0b;
+    --qb-blood: #ef4444;
+    --qb-fluid: #0ea5e9;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tcm-bas-qb-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tcm-bas-qb-bg {
+    fill: color-mix(in srgb, var(--brand) 5%, var(--panel));
+    stroke: var(--hair);
+}
+
+.tcm-bas-qb-node.qi {
+    --node-color: var(--qb-qi);
+}
+
+.tcm-bas-qb-node.fluid {
+    --node-color: var(--qb-fluid);
+}
+
+.tcm-bas-qb-node-circle {
+    fill: color-mix(in srgb, var(--node-color) 14%, var(--panel));
+    stroke: var(--node-color);
+    stroke-width: 2;
+    transition:
+        fill 0.2s ease,
+        stroke-width 0.2s ease;
+}
+
+.tcm-bas-qb-node.on .tcm-bas-qb-node-circle {
+    fill: color-mix(in srgb, var(--node-color) 26%, var(--panel));
+    stroke-width: 2.6;
+}
+
+.tcm-bas-qb-node.dim {
+    opacity: 0.45;
+}
+
+.tcm-bas-qb-node-name {
+    fill: var(--ink);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.tcm-bas-qb-node.fluid .tcm-bas-qb-node-name {
+    font-size: 12.5px;
+}
+
+.tcm-bas-qb-node-sub {
+    fill: var(--ink2);
+    font-size: 8.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-qb-vessel {
+    fill: color-mix(in srgb, var(--qb-blood) 7%, var(--panel));
+    stroke: color-mix(in srgb, var(--qb-blood) 38%, var(--line));
+    stroke-width: 2;
+}
+
+.tcm-bas-qb-move {
+    animation: tcm-bas-qb-flow 4.2s linear infinite;
+}
+
+.tcm-bas-qb-move.fast {
+    animation-duration: 3.1s;
+}
+
+.tcm-bas-qb-move.slow {
+    animation-duration: 5.2s;
+}
+
+.tcm-bas-qb-cell {
+    fill: var(--qb-blood);
+    stroke: color-mix(in srgb, var(--qb-blood) 70%, #000);
+    stroke-width: 1;
+}
+
+.tcm-bas-qb-cell-shine {
+    fill: #fff;
+    opacity: 0.35;
+}
+
+.tcm-bas-qb-cell-qi {
+    fill: var(--qb-qi);
+}
+
+.tcm-bas-qb-qi-dot {
+    fill: var(--qb-qi);
+    opacity: 0.85;
+}
+
+.tcm-bas-qb-drop {
+    fill: var(--qb-fluid);
+    opacity: 0.75;
+}
+
+.tcm-bas-qb-arrow {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 6 6;
+    animation: tcm-bas-dash 1.2s linear infinite;
+}
+
+.tcm-bas-qb-arrow.qi {
+    stroke: var(--qb-qi);
+}
+
+.tcm-bas-qb-arrow.blood {
+    stroke: var(--qb-blood);
+}
+
+.tcm-bas-qb-arrow.fluid {
+    stroke: var(--qb-fluid);
+}
+
+.tcm-bas-qb-marker.qi {
+    fill: var(--qb-qi);
+}
+
+.tcm-bas-qb-marker.blood {
+    fill: var(--qb-blood);
+}
+
+.tcm-bas-qb-marker.fluid {
+    fill: var(--qb-fluid);
+}
+
+.tcm-bas-qb-arrow-label {
+    fill: var(--ink2);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.tcm-bas-qb-caption {
+    fill: var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.tcm-bas-qb-sub {
+    fill: var(--ink3);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.tcm-bas-qb-svg.paused * {
+    animation-play-state: paused !important;
+}
+
+.tcm-bas-qb-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.tcm-bas-qb-tags span {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--brand) 10%, transparent);
+    color: var(--ink2);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* ---------------- 十二经脉流注 ---------------- */
+
+.tcm-bas-mer {
+    --mer-yin: #0ea5e9;
+    --mer-yang: #f97316;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tcm-bas-mer-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tcm-bas-mer-bg {
+    fill: color-mix(in srgb, var(--brand) 5%, var(--panel));
+    stroke: var(--hair);
+}
+
+.tcm-bas-mer-center-ring {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 6;
+    opacity: 0.7;
+}
+
+.tcm-bas-mer-arc {
+    fill: none;
+    stroke-width: 2;
+    opacity: 0.38;
+}
+
+.tcm-bas-mer-arc.yin {
+    stroke: var(--mer-yin);
+}
+
+.tcm-bas-mer-arc.yang {
+    stroke: var(--mer-yang);
+}
+
+.tcm-bas-mer-arc.on {
+    stroke-width: 3.2;
+    opacity: 1;
+    stroke-dasharray: 6 6;
+    animation: tcm-bas-dash 1.1s linear infinite;
+}
+
+.tcm-bas-mer-marker.yin {
+    fill: var(--mer-yin);
+}
+
+.tcm-bas-mer-marker.yang {
+    fill: var(--mer-yang);
+}
+
+.tcm-bas-mer-node {
+    cursor: pointer;
+}
+
+.tcm-bas-mer-node.yin {
+    --node-color: var(--mer-yin);
+}
+
+.tcm-bas-mer-node.yang {
+    --node-color: var(--mer-yang);
+}
+
+.tcm-bas-mer-node-circle {
+    fill: color-mix(in srgb, var(--node-color) 14%, var(--panel));
+    stroke: var(--node-color);
+    stroke-width: 2;
+    transition:
+        fill 0.2s ease,
+        stroke-width 0.2s ease;
+}
+
+.tcm-bas-mer-node.on .tcm-bas-mer-node-circle {
+    fill: color-mix(in srgb, var(--node-color) 30%, var(--panel));
+    stroke-width: 2.8;
+}
+
+.tcm-bas-mer-node-ring {
+    fill: none;
+    stroke: var(--node-color);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+    opacity: 0.7;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tcm-bas-spin 8s linear infinite;
+}
+
+.tcm-bas-mer-node-name {
+    fill: var(--ink);
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.tcm-bas-mer-node-name.single {
+    font-size: 13px;
+}
+
+.tcm-bas-mer-node:focus-visible .tcm-bas-mer-node-circle {
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.tcm-bas-mer-center-step {
+    fill: var(--ink3);
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-mer-center-name {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.tcm-bas-mer-center-dir {
+    fill: var(--ink2);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tcm-bas-mer-center-pair {
+    fill: var(--ink3);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.tcm-bas-mer-svg.paused * {
+    animation-play-state: paused !important;
+}
+
+.tcm-bas-mer-picks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tcm-bas-mer-pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 31px;
+    padding: 4px 5px;
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease;
+}
+
+.tcm-bas-mer-pick span {
+    color: var(--ink3);
+    font-size: 9px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tcm-bas-mer-pick.yin.on {
+    border-color: var(--mer-yin);
+    background: color-mix(in srgb, var(--mer-yin) 14%, var(--panel));
+    font-weight: 800;
+}
+
+.tcm-bas-mer-pick.yang.on {
+    border-color: var(--mer-yang);
+    background: color-mix(in srgb, var(--mer-yang) 14%, var(--panel));
+    font-weight: 800;
+}
+
+.tcm-bas-mer-pick.on span {
+    color: var(--ink2);
+}
+
+.tcm-bas-mer-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tcm-bas-mer-rule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--ink2);
+    font-size: 10.5px;
+}
+
+.tcm-bas-mer-rule b {
+    color: var(--ink);
+    font-size: 11px;
+}
+
+.tcm-bas-mer-rule.on {
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 10%, var(--panel));
+    color: var(--ink);
+}
+
+.tcm-bas-mer-rule.on b {
+    color: var(--brand);
+}
+
+.tcm-bas-mer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 11px;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    background: var(--card2);
+}
+
+.tcm-bas-mer-info-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 6px;
+}
+
+.tcm-bas-mer-info-head b {
+    font-size: 12.5px;
+}
+
+.tcm-bas-mer-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg2);
+    color: var(--ink2);
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-mer-tag.yin {
+    background: color-mix(in srgb, var(--mer-yin) 15%, transparent);
+    color: var(--ink);
+}
+
+.tcm-bas-mer-tag.yang {
+    background: color-mix(in srgb, var(--mer-yang) 15%, transparent);
+    color: var(--ink);
+}
+
+.tcm-bas-mer-info p {
+    margin: 0;
+    color: var(--ink2);
+    font-size: 11.5px;
+    line-height: 1.55;
+}
+
+.tcm-bas-mer-info p b {
+    color: var(--ink);
+}
+
+.tcm-bas-mer-info p.tcm-bas-mer-tip {
+    color: var(--ink3);
+}
+
+/* ---------------- 望闻问切 ---------------- */
+
+.tcm-bas-fd {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tcm-bas-fd-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tcm-bas-fd-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 6px 4px 7px;
+    border: 1px solid var(--hair);
+    border-radius: 11px;
+    background: var(--panel);
+    color: var(--ink);
+    transition:
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+.tcm-bas-fd-step-num {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg2);
+    color: var(--ink3);
+    font-size: 8.5px;
+    font-weight: 800;
+}
+
+.tcm-bas-fd-step-char {
+    color: var(--ink2);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.tcm-bas-fd-step-name {
+    color: var(--ink2);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-fd-step.on {
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 10%, var(--panel));
+}
+
+.tcm-bas-fd-step.on .tcm-bas-fd-step-char {
+    color: var(--brand);
+}
+
+.tcm-bas-fd-step.on .tcm-bas-fd-step-name {
+    color: var(--ink);
+}
+
+.tcm-bas-fd-step.on .tcm-bas-fd-step-num {
+    background: var(--brand);
+    color: var(--brand-ink);
+}
+
+.tcm-bas-fd-step.done .tcm-bas-fd-step-num {
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+.tcm-bas-fd-step.done .tcm-bas-fd-step-char {
+    color: var(--ink3);
+}
+
+.tcm-bas-fd-progress {
+    position: relative;
+    height: 6px;
+    margin: 0 2px;
+    border-radius: 999px;
+    background: var(--bg2);
+}
+
+.tcm-bas-fd-progress i {
+    position: relative;
+    display: block;
+    min-width: 8px;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--brand) 55%, transparent),
+        var(--brand)
+    );
+    transition: width 0.35s ease;
+}
+
+.tcm-bas-fd-progress i::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--brand);
+    transform: translate(50%, -50%);
+}
+
+.tcm-bas-fd-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tcm-bas-fd-bg {
+    fill: color-mix(in srgb, var(--brand) 5%, var(--panel));
+    stroke: var(--hair);
+}
+
+.tcm-bas-fd-face {
+    fill: var(--card2);
+    stroke: var(--ink2);
+    stroke-width: 2;
+}
+
+.tcm-bas-fd-hair {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.tcm-bas-fd-eye {
+    fill: var(--ink);
+}
+
+.tcm-bas-fd-line {
+    fill: none;
+    stroke: var(--ink2);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.tcm-bas-fd-glass {
+    fill: color-mix(in srgb, var(--brand) 10%, var(--panel));
+    stroke: var(--brand);
+    stroke-width: 2.2;
+}
+
+.tcm-bas-fd-glass-handle {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.tcm-bas-fd-glass-shine {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.6;
+    opacity: 0.6;
+}
+
+.tcm-bas-fd-scan {
+    stroke: var(--brand);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.7;
+    animation: tcm-bas-fd-scan 2.4s ease-in-out infinite alternate;
+}
+
+.tcm-bas-fd-ear {
+    fill: none;
+    stroke: var(--ink2);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.tcm-bas-fd-ear-inner {
+    fill: none;
+    stroke: var(--ink3);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.tcm-bas-fd-wave {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    animation: tcm-bas-fd-wave 1.8s ease-in-out infinite;
+}
+
+.tcm-bas-fd-wave.w2 {
+    animation-delay: 0.2s;
+}
+
+.tcm-bas-fd-wave.w3 {
+    animation-delay: 0.4s;
+}
+
+.tcm-bas-fd-odor {
+    fill: none;
+    stroke: var(--ink3);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    animation: tcm-bas-fd-odor 2.4s ease-in-out infinite;
+}
+
+.tcm-bas-fd-odor.o2 {
+    animation-delay: 0.3s;
+}
+
+.tcm-bas-fd-odor.o3 {
+    animation-delay: 0.6s;
+}
+
+.tcm-bas-fd-bubble {
+    fill: color-mix(in srgb, var(--brand) 10%, var(--panel));
+    stroke: var(--brand);
+    stroke-width: 2;
+}
+
+.tcm-bas-fd-bubble.alt {
+    fill: var(--card2);
+    stroke: var(--ink3);
+}
+
+.tcm-bas-fd-question {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.tcm-bas-fd-dot {
+    fill: var(--ink2);
+    animation: tcm-bas-fd-dot 1.4s ease-in-out infinite;
+}
+
+.tcm-bas-fd-dot.d2 {
+    animation-delay: 0.2s;
+}
+
+.tcm-bas-fd-dot.d3 {
+    animation-delay: 0.4s;
+}
+
+.tcm-bas-fd-arm {
+    fill: var(--card2);
+    stroke: var(--ink2);
+    stroke-width: 2;
+}
+
+.tcm-bas-fd-finger {
+    fill: color-mix(in srgb, var(--brand) 12%, var(--panel));
+    stroke: var(--brand);
+    stroke-width: 1.8;
+    animation: tcm-bas-fd-finger 1.6s ease-in-out infinite;
+}
+
+.tcm-bas-fd-finger.f2 {
+    animation-delay: 0.15s;
+}
+
+.tcm-bas-fd-finger.f3 {
+    animation-delay: 0.3s;
+}
+
+.tcm-bas-fd-small {
+    fill: var(--ink3);
+    font-size: 8.5px;
+    font-weight: 700;
+}
+
+.tcm-bas-fd-pulse {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 6 6;
+    animation: tcm-bas-dash 1.1s linear infinite;
+}
+
+.tcm-bas-fd-art-caption {
+    fill: var(--ink2);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tcm-bas-fd-svg.paused * {
+    animation-play-state: paused !important;
+}
+
+.tcm-bas-fd-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 11px;
+    border: 1px solid var(--hair);
+    border-radius: 13px;
+    background: var(--card2);
+}
+
+.tcm-bas-fd-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tcm-bas-fd-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.tcm-bas-fd-panel-head b {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.tcm-bas-fd-block small,
+.tcm-bas-fd-example small {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink3);
+    font-size: 9.5px;
+    font-weight: 800;
+}
+
+.tcm-bas-fd-block ul {
+    margin: 0;
+    padding-left: 16px;
+    color: var(--ink2);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.tcm-bas-fd-block li + li {
+    margin-top: 2px;
+}
+
+.tcm-bas-fd-example {
+    padding: 8px 9px;
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.tcm-bas-fd-example p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.tcm-bas-fd-caution {
+    color: var(--ink3);
+    font-size: 10.5px;
+    line-height: 1.55;
+}
+
+.tcm-bas-fd-caution b {
+    color: var(--warn);
+}
+
+/* ---------------- 八纲辨证 ---------------- */
+
+.tcm-bas-ep {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tcm-bas-ep-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--hair);
+    border-radius: 11px;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, #3b82f6 10%, var(--panel)),
+        color-mix(in srgb, #f97316 10%, var(--panel))
+    );
+    color: var(--ink2);
+    font-size: 11px;
+}
+
+.tcm-bas-ep-banner b {
+    color: var(--ink);
+    font-size: 12px;
+}
+
+.tcm-bas-ep-pairs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tcm-bas-ep-pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--hair);
+    border-radius: 11px;
+    background: var(--panel);
+}
+
+.tcm-bas-ep-pair-label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.tcm-bas-ep-pair-label b {
+    font-size: 12px;
+}
+
+.tcm-bas-ep-pair-label small {
+    color: var(--ink3);
+    font-size: 10px;
+}
+
+.tcm-bas-ep-pair-opts {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--bg2);
+}
+
+.tcm-bas-ep-side {
+    min-width: 46px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: var(--ink2);
+    font-size: 12px;
+    font-weight: 800;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.tcm-bas-ep-side.on.yin {
+    border-color: #0ea5e9;
+    background: color-mix(in srgb, #0ea5e9 18%, var(--panel));
+    color: var(--ink);
+}
+
+.tcm-bas-ep-side.on.yang {
+    border-color: #f97316;
+    background: color-mix(in srgb, #f97316 18%, var(--panel));
+    color: var(--ink);
+}
+
+.tcm-bas-ep-selected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding: 0 2px;
+    color: var(--ink2);
+    font-size: 10.5px;
+}
+
+.tcm-bas-ep-selected small {
+    color: var(--ink3);
+    font-size: 9.5px;
+}
+
+.tcm-bas-ep-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 11px;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    background: var(--card2);
+}
+
+.tcm-bas-ep-detail.yin {
+    border-color: color-mix(in srgb, #0ea5e9 35%, var(--hair));
+    background: color-mix(in srgb, #0ea5e9 6%, var(--card2));
+}
+
+.tcm-bas-ep-detail.yang {
+    border-color: color-mix(in srgb, #f97316 35%, var(--hair));
+    background: color-mix(in srgb, #f97316 6%, var(--card2));
+}
+
+.tcm-bas-ep-detail-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tcm-bas-ep-detail-head b {
+    font-size: 13px;
+}
+
+.tcm-bas-ep-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg2);
+    color: var(--ink);
+    font-size: 9.5px;
+    font-weight: 800;
+}
+
+.tcm-bas-ep-tag.yin {
+    background: color-mix(in srgb, #0ea5e9 18%, transparent);
+}
+
+.tcm-bas-ep-tag.yang {
+    background: color-mix(in srgb, #f97316 18%, transparent);
+}
+
+.tcm-bas-ep-detail p {
+    margin: 0;
+    color: var(--ink2);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.tcm-bas-ep-sym small {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink3);
+    font-size: 9.5px;
+    font-weight: 800;
+}
+
+.tcm-bas-ep-sym ul {
+    margin: 0;
+    padding-left: 16px;
+    color: var(--ink);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.tcm-bas-ep-sym li + li {
+    margin-top: 2px;
+}
+
+.tcm-bas-ep-care {
+    padding-top: 6px;
+    border-top: 1px dashed var(--hair);
+    color: var(--ink3);
+    font-size: 10.5px;
+    line-height: 1.55;
+}
+
+.tcm-bas-ep-care b {
+    color: var(--brand);
+}
+
+.tcm-bas-ep-practice {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 11px;
+    border: 1px solid var(--hair);
+    border-radius: 13px;
+    background: var(--panel);
+}
+
+.tcm-bas-ep-practice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--ink3);
+    font-size: 10.5px;
+}
+
+.tcm-bas-ep-practice-head b {
+    color: var(--ink);
+    font-size: 12.5px;
+}
+
+.tcm-bas-ep-stem {
+    margin: 0;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.tcm-bas-ep-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tcm-bas-ep-opt {
+    min-height: 34px;
+    padding: 4px 6px;
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    background: var(--card2);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease;
+}
+
+.tcm-bas-ep-opt:disabled {
+    cursor: default;
+    opacity: 0.75;
+}
+
+.tcm-bas-ep-opt.right {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+    opacity: 1;
+}
+
+.tcm-bas-ep-opt.wrong {
+    border-color: var(--no);
+    background: var(--no-bg);
+    color: var(--no);
+    opacity: 1;
+}
+
+.tcm-bas-ep-feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.tcm-bas-ep-feedback b {
+    font-size: 11.5px;
+}
+
+.tcm-bas-ep-feedback.ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+.tcm-bas-ep-feedback.bad {
+    background: var(--no-bg);
+    color: var(--no);
+}
+
+.tcm-bas-ep-feedback span {
+    color: var(--ink2);
+}
+
+.tcm-bas-ep-practice-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+/* ---------------- 动画关键帧 ---------------- */
+
+@keyframes tcm-bas-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes tcm-bas-spin-rev {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes tcm-bas-dash {
+    to {
+        stroke-dashoffset: -24;
+    }
+}
+
+@keyframes tcm-bas-qb-flow {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(300px);
+    }
+}
+
+@keyframes tcm-bas-fd-scan {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(64px);
+    }
+}
+
+@keyframes tcm-bas-fd-wave {
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes tcm-bas-fd-odor {
+    0%,
+    100% {
+        opacity: 0.25;
+        transform: translateX(0);
+    }
+    50% {
+        opacity: 0.9;
+        transform: translateX(3px);
+    }
+}
+
+@keyframes tcm-bas-fd-dot {
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes tcm-bas-fd-finger {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(2px);
+    }
+}
+
+/* ---------------- 减少动态效果 ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .tcm-bas-yy .tcm-bas-yy-taiji,
+    .tcm-bas-yy .tcm-bas-yy-swap-ring,
+    .tcm-bas-fe .tcm-bas-fe-edge,
+    .tcm-bas-fe .tcm-bas-fe-node-ring,
+    .tcm-bas-qb .tcm-bas-qb-move,
+    .tcm-bas-qb .tcm-bas-qb-arrow,
+    .tcm-bas-mer .tcm-bas-mer-arc,
+    .tcm-bas-mer .tcm-bas-mer-node-ring,
+    .tcm-bas-fd .tcm-bas-fd-scan,
+    .tcm-bas-fd .tcm-bas-fd-wave,
+    .tcm-bas-fd .tcm-bas-fd-odor,
+    .tcm-bas-fd .tcm-bas-fd-dot,
+    .tcm-bas-fd .tcm-bas-fd-finger,
+    .tcm-bas-fd .tcm-bas-fd-pulse {
+        animation: none !important;
+    }
+
+    .tcm-bas-yy .tcm-bas-yy-ring-yang,
+    .tcm-bas-yy .tcm-bas-yy-ring-yin,
+    .tcm-bas-fd .tcm-bas-fd-progress i {
+        transition: none !important;
+    }
+}

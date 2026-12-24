@@ -99,6 +99,14 @@ export type Answer = number | number[] | string | undefined;
 
 export type SubjectKind = "quiz" | "doc" | "media";
 
+/** 某个科目额外启用的学习中心板块（默认只显示基础 tab）。 */
+export type StudyFeature = "visual" | "flashcards" | "plan";
+
+export type StudyReference = {
+    title: string;
+    detail: string;
+};
+
 export type StudySubject = {
     id: string;
     title: string;
@@ -112,6 +120,14 @@ export type StudySubject = {
     modules: Module[];
     cards: Card[];
     bank: QuizItem[];
+    /** 额外的板块：视觉学习中心 / 闪卡 / 学习计划 */
+    features?: StudyFeature[];
+    /** 页面底部/首页显示的课程声明（如模拟题声明） */
+    disclaimer?: string;
+    /** 考试范围/资料说明（非官方大纲时说明来源与假设） */
+    scopeNote?: string;
+    /** 参考书目与资料说明（首页资料卡展示） */
+    references?: StudyReference[];
 };
 
 /** 知识卡里互动演示的状态（存 study_progress.data.widgets） */

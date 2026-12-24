@@ -7,8 +7,11 @@ import { weekKey, WEEKLY_CHIPS, weeklyMessages } from "@/app/study/ai/prompts";
 import { sprintPlanMessages } from "@/app/study/ai/study";
 import { useCurrentUser } from "@/lib/auth";
 
+import "@/app/study/tcm.css";
+
 import {
     cardStats,
+    dailyTaskStatus,
     dayKey,
     daysLeft,
     questionStats,
@@ -27,6 +30,9 @@ export default function SubjectHome() {
     const left = daysLeft(subject.examDate);
     const streak = streakDays(progress);
     const ward = progress.games?.["ward-hazard"];
+    const dailyTasks = dailyTaskStatus(progress);
+    const dailyDone = dailyTasks.filter((task) => task.done).length;
+    const lastExam = progress.exams.at(-1);
     const weeklyPrompt = useMemo(
         () => weeklyMessages(subject, progress),
         [subject, progress],
@@ -58,6 +64,8 @@ export default function SubjectHome() {
         });
     }, [left, progress, streak, subject]);
     const sprintCacheKey = `sprint:v1:${user.id}:${subject.id}:${dayKey()}:${cards.percent}:${Object.keys(progress.wrong).length}`;
+    const features = new Set(subject.features ?? []);
+    const hasTcmFeatures = features.size > 0;
 
     return (
         <div>
@@ -89,8 +97,11 @@ export default function SubjectHome() {
                     <span>
                         掌握 {cards.known}/{cards.total} · 互动 {cards.played}
                     </span>
-                    <span>已练 {questions.done} 题</span>
+                    <span>
+                        已练 {questions.done} 题 · 正确率 {questions.accuracy}%
+                    </span>
                     <span>连续 {streak} 天</span>
+                    {lastExam && <span>最近模考 {lastExam.score} 分</span>}
                 </div>
             </div>
 
@@ -146,11 +157,13 @@ export default function SubjectHome() {
                     params={{ subjectId: subject.id, section: "games" }}
                     className="quick"
                 >
-                    <b>🎮 3D 实战</b>
+                    <b>🎮 {hasTcmFeatures ? "互动实战" : "3D 实战"}</b>
                     <span>
-                        {ward
-                            ? `${starText(ward.stars)} 最佳 ${ward.best} 分`
-                            : "夜巡病房，找出 8 处安全隐患"}
+                        {hasTcmFeatures
+                            ? "3D 经络穴位 · 五行生克 · 辨证模拟"
+                            : ward
+                              ? `${starText(ward.stars)} 最佳 ${ward.best} 分`
+                              : "夜巡病房，找出 8 处安全隐患"}
                     </span>
                 </Link>
                 <Link
@@ -166,9 +179,83 @@ export default function SubjectHome() {
                     params={{ subjectId: subject.id, section: "memo" }}
                     className="quick"
                 >
-                    <b>🧠 口诀大全</b>
+                    <b>🧠 {hasTcmFeatures ? "考前冲刺手册" : "口诀大全"}</b>
                     <span>考前 10 分钟，只看这一页</span>
                 </Link>
+                {features.has("visual") && (
+                    <Link
+                        to="/study/$subjectId/$section"
+                        params={{ subjectId: subject.id, section: "visual" }}
+                        className="quick"
+                    >
+                        <b>🎨 视觉学习中心</b>
+                        <span>动画 SVG · 3D 经络穴位 · 五行模型</span>
+                    </Link>
+                )}
+                {features.has("flashcards") && (
+                    <Link
+                        to="/study/$subjectId/$section"
+                        params={{
+                            subjectId: subject.id,
+                            section: "flashcards",
+                        }}
+                        className="quick"
+                    >
+                        <b>🃏 互动闪卡</b>
+                        <span>点击翻面 · 分类筛选 · 间隔重复</span>
+                    </Link>
+                )}
+                {features.has("plan") && (
+                    <Link
+                        to="/study/$subjectId/$section"
+                        params={{ subjectId: subject.id, section: "plan" }}
+                        className="quick"
+                    >
+                        <b>🗓️ 备考计划</b>
+                        <span>从今天排到考试日 · 可调每日时长</span>
+                    </Link>
+                )}
+                <Link
+                    to="/study/$subjectId/$section"
+                    params={{ subjectId: subject.id, section: "terms" }}
+                    className="quick"
+                >
+                    <b>📖 背名解</b>
+                    <span>滑动翻面 · 关键词自测</span>
+                </Link>
+            </div>
+
+            <div className="st-sec">
+                今日任务（{dailyDone}/{dailyTasks.length}）
+            </div>
+            <div className="st-card">
+                {dailyTasks.map((task) => (
+                    <div
+                        key={task.id}
+                        className="st-between"
+                        style={{ padding: "6px 0", gap: 10 }}
+                    >
+                        <span className="text-[12.5px] font-bold">
+                            {task.done ? "✅" : "○"} {task.label}
+                        </span>
+                        <div className="qprog" style={{ width: 96 }}>
+                            <i
+                                style={{
+                                    width: `${Math.min(
+                                        100,
+                                        Math.round(
+                                            (task.n / task.target) * 100,
+                                        ),
+                                    )}%`,
+                                }}
+                            />
+                        </div>
+                        <span className="st-tiny tabular-nums">
+                            {Math.min(task.n, task.target)}/{task.target}
+                            {task.unit}
+                        </span>
+                    </div>
+                ))}
             </div>
 
             <div className="st-sec">知识模块</div>
@@ -224,6 +311,34 @@ export default function SubjectHome() {
                           : "按自己的节奏来：先过一遍知识卡，再分题型刷题，最后用模拟考查漏。"}
                 </div>
             </div>
+
+            {subject.scopeNote && (
+                <div className="st-card tcm-scope-note">
+                    <div className="text-[13px] font-extrabold">
+                        📚 范围说明与资料
+                    </div>
+                    <div className="st-tiny mt-1">{subject.scopeNote}</div>
+                    {subject.references?.length ? (
+                        <details className="mt-2">
+                            <summary className="st-tiny cursor-pointer font-bold">
+                                参考书目与复习依据（{subject.references.length}
+                                ）
+                            </summary>
+                            <ul className="tcm-ref-list">
+                                {subject.references.map((ref) => (
+                                    <li key={ref.title}>
+                                        <b>{ref.title}</b>
+                                        <span>{ref.detail}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </details>
+                    ) : null}
+                    {subject.disclaimer && (
+                        <div className="trap mt-2">⚠️ {subject.disclaimer}</div>
+                    )}
+                </div>
+            )}
 
             <AiPanel
                 open={weeklyOpen}

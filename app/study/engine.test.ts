@@ -5,6 +5,7 @@ import {
     buildExam,
     bumpDaily,
     dayKey,
+    daysLeft,
     EXAM_PRESETS,
     isAnswerCorrect,
     keywordRatio,
@@ -58,6 +59,16 @@ describe("keyword scoring", () => {
     test("keywordRatio is the hit fraction", () => {
         expect(keywordRatio("肺疾病", ["肺疾病", "气流受限"])).toBe(0.5);
         expect(keywordRatio("", ["肺疾病"])).toBe(0);
+    });
+
+    test("long keys tolerate function words between phrases", () => {
+        expect(
+            kwHit("上走息道以助肺行呼吸，贯心脉以助心行气血", [
+                "走息道行呼吸",
+                "贯心脉行气血",
+            ]),
+        ).toEqual(["走息道行呼吸", "贯心脉行气血"]);
+        expect(kwHit("肺疾病", ["气流受限"])).toEqual([]);
     });
 });
 
@@ -206,6 +217,23 @@ describe("streakDays", () => {
             days: [dayOffset(2), dayOffset(1)],
         };
         expect(streakDays(progress)).toBe(2);
+    });
+});
+
+describe("daysLeft", () => {
+    test("按考试所在时区的日历日计算，考试当天为 0", () => {
+        const exam = "2027-01-12T16:00:00+08:00";
+        expect(daysLeft(exam, Date.parse("2026-12-24T10:00:00+08:00"))).toBe(
+            19,
+        );
+        expect(daysLeft(exam, Date.parse("2027-01-11T23:00:00+08:00"))).toBe(1);
+        expect(daysLeft(exam, Date.parse("2027-01-12T09:00:00+08:00"))).toBe(0);
+        expect(daysLeft(exam, Date.parse("2027-01-12T20:00:00+08:00"))).toBe(0);
+    });
+
+    test("无效或缺失日期返回 null", () => {
+        expect(daysLeft(undefined)).toBeNull();
+        expect(daysLeft("not-a-date")).toBeNull();
     });
 });
 

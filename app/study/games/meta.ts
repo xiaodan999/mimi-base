@@ -104,8 +104,16 @@ export type BadgeDef = {
     name: string;
     desc: string;
     icon: string;
+    /** 限定科目；缺省为通用徽章，所有科目都显示。 */
+    subjectId?: string;
     check: (progress: Progress) => boolean;
 };
+
+export function badgesForSubject(subjectId: string): BadgeDef[] {
+    return BADGES.filter(
+        (badge) => !badge.subjectId || badge.subjectId === subjectId,
+    );
+}
 
 export const BADGES: BadgeDef[] = [
     {
@@ -117,6 +125,7 @@ export const BADGES: BadgeDef[] = [
     },
     {
         id: "sharp-eye",
+        subjectId: "nursing-qc",
         name: "火眼金睛",
         desc: "《夜巡》拿到 3 星",
         icon: "🔎",
@@ -124,6 +133,7 @@ export const BADGES: BadgeDef[] = [
     },
     {
         id: "blood-master",
+        subjectId: "nursing-qc",
         name: "一袋不错",
         desc: "《输血密室》拿到 3 星",
         icon: "🩸",
@@ -131,6 +141,7 @@ export const BADGES: BadgeDef[] = [
     },
     {
         id: "shock-master",
+        subjectId: "nursing-qc",
         name: "一电即中",
         desc: "《除颤时刻》拿到 3 星",
         icon: "🫀",
@@ -138,6 +149,7 @@ export const BADGES: BadgeDef[] = [
     },
     {
         id: "skin-deep",
+        subjectId: "nursing-qc",
         name: "看透皮肤",
         desc: "《皮肤之下》拿到 3 星",
         icon: "🔬",
@@ -145,6 +157,7 @@ export const BADGES: BadgeDef[] = [
     },
     {
         id: "night-shift",
+        subjectId: "nursing-qc",
         name: "零差错夜班",
         desc: "《20:00 夜班》拿到 80 分以上",
         icon: "🌙",
@@ -152,10 +165,35 @@ export const BADGES: BadgeDef[] = [
     },
     {
         id: "combo-10",
+        subjectId: "nursing-qc",
         name: "十连警戒",
         desc: "《夜巡》单局连击达到 10",
         icon: "⚡",
         check: (p) => (p.games?.["ward-hazard"]?.bestCombo ?? 0) >= 10,
+    },
+    {
+        id: "tcm-five-master",
+        name: "生克有序",
+        desc: "《五行生克》拿到 3 星",
+        icon: "☯️",
+        subjectId: "tcm-nursing",
+        check: (p) => (p.games?.["tcm-five"]?.stars ?? 0) >= 3,
+    },
+    {
+        id: "tcm-syndrome-master",
+        name: "辨证达人",
+        desc: "《辨证模拟》拿到 80 分以上",
+        icon: "🧩",
+        subjectId: "tcm-nursing",
+        check: (p) => (p.games?.["tcm-syndrome"]?.best ?? 0) >= 80,
+    },
+    {
+        id: "tcm-technique-safe",
+        name: "安全操作",
+        desc: "《护理技术馆》拿到 3 星",
+        icon: "🔥",
+        subjectId: "tcm-nursing",
+        check: (p) => (p.games?.["tcm-techniques"]?.stars ?? 0) >= 3,
     },
     {
         id: "rank-nurse",

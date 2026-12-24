@@ -3,9 +3,10 @@ import { describe, expect, test } from "bun:test";
 import { GAMES } from "./games/registry";
 import { SHIFT_EVENTS } from "./games/shift/events";
 import { HAZARDS, SCENE_LABELS } from "./games/ward/hazards";
-import { NURSING_QC_META, SUBJECT_META } from "./meta";
+import { NURSING_QC_META, SUBJECT_META, TCM_NURSING_META } from "./meta";
 import { BANK } from "./subjects/nursing-qc/bank";
 import { CARDS } from "./subjects/nursing-qc/cards";
+import { TCM_BANK, TCM_CARDS } from "./subjects/tcm-nursing";
 import { STUDY_CONTENT_SCHEMA_VERSION, validateStudyContent } from "./validate";
 
 /** 3D 场景对象 id 就是 SCENE_LABELS 的 key（与 WardScene 的 clickable() 对齐）。 */
@@ -13,8 +14,8 @@ const sceneObjectIds = Object.keys(SCENE_LABELS);
 
 describe("validateStudyContent（真实内容交叉引用）", () => {
     const problems = validateStudyContent({
-        cards: CARDS,
-        bank: BANK,
+        cards: [...CARDS, ...TCM_CARDS],
+        bank: [...BANK, ...TCM_BANK],
         games: GAMES,
         hazards: [...HAZARDS, ...SHIFT_EVENTS],
         sceneObjectIds,
@@ -22,6 +23,21 @@ describe("validateStudyContent（真实内容交叉引用）", () => {
 
     test("没有悬空引用", () => {
         expect(problems).toEqual([]);
+    });
+
+    test("中医护理题库数量与题型满足模拟考预设", () => {
+        expect(TCM_CARDS.length).toBe(TCM_NURSING_META.cardCount);
+        expect(TCM_BANK.length).toBe(TCM_NURSING_META.bankCount);
+        const types = new Set(TCM_BANK.map((item) => item.type));
+        expect(types).toEqual(
+            new Set(["single", "multi", "blank", "term", "short"]),
+        );
+        expect(new Set(TCM_CARDS.map((card) => card.id)).size).toBe(
+            TCM_CARDS.length,
+        );
+        expect(new Set(TCM_BANK.map((item) => item.id)).size).toBe(
+            TCM_BANK.length,
+        );
     });
 
     test("schema 版本是正整数", () => {
@@ -81,6 +97,9 @@ describe("SUBJECT_META 数量与真实内容对齐", () => {
     test("每个科目都有元数据", () => {
         expect(SUBJECT_META.length).toBeGreaterThan(0);
         expect(SUBJECT_META[0].id).toBe(NURSING_QC_META.id);
+        expect(
+            SUBJECT_META.some((meta) => meta.id === TCM_NURSING_META.id),
+        ).toBe(true);
     });
 });
 
@@ -92,7 +111,7 @@ describe("卡片富文本只用 renderRichText 认识的标签", () => {
 
     function richValues(): { where: string; value: string }[] {
         const values: { where: string; value: string }[] = [];
-        for (const card of CARDS) {
+        for (const card of [...CARDS, ...TCM_CARDS]) {
             card.points?.forEach((value, index) =>
                 values.push({ where: `${card.id}.points[${index}]`, value }),
             );

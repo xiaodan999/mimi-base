@@ -20,9 +20,21 @@ export type GameMeta = {
     modules: string[];
     /** 这局实战用到的知识卡，用于游戏 ↔ 卡片双向链接 */
     cards: string[];
+    /** 归属科目；缺省为护理质控（历史数据）。 */
+    subjectId?: string;
     /** boss 解锁条件；没有就默认开放 */
     unlock?: { gameId: string; stars: number }[];
 };
+
+const DEFAULT_SUBJECT_ID = "nursing-qc";
+
+export function gameSubjectId(game: GameMeta): string {
+    return game.subjectId ?? DEFAULT_SUBJECT_ID;
+}
+
+export function gamesForSubject(subjectId: string): GameMeta[] {
+    return GAMES.filter((game) => gameSubjectId(game) === subjectId);
+}
 
 export const GAMES: GameMeta[] = [
     {
@@ -116,15 +128,113 @@ export const GAMES: GameMeta[] = [
             { gameId: "blood-room", stars: 2 },
         ],
     },
+    {
+        id: "tcm-anatomy",
+        title: "3D 经络穴位",
+        subtitle: "可旋转人体与十四经脉",
+        icon: "🧭",
+        room: "经络馆",
+        accent: "#38bdf8",
+        minutes: 5,
+        status: "ready",
+        desc: "转动人体模型，查看十四经脉走向与 32 个常用穴位的定位、主治和注意事项。",
+        grid: [0, 0],
+        modules: ["tcm-m6", "tcm-m2"],
+        cards: ["tcm-c71", "tcm-c72", "tcm-c73", "tcm-c84"],
+        subjectId: "tcm-nursing",
+    },
+    {
+        id: "tcm-zangfu",
+        title: "3D 藏象脏腑",
+        subtitle: "脏腑位置与功能对照",
+        icon: "🫀",
+        room: "藏象馆",
+        accent: "#f472b6",
+        minutes: 4,
+        status: "ready",
+        desc: "在 3D 人体里点击心肝脾肺肾等脏腑，对照中医功能与现代解剖。",
+        grid: [1, 0],
+        modules: ["tcm-m2"],
+        cards: ["tcm-c13", "tcm-c14", "tcm-c15", "tcm-c16"],
+        subjectId: "tcm-nursing",
+    },
+    {
+        id: "tcm-five",
+        title: "五行生克",
+        subtitle: "拖拽排列生克循环",
+        icon: "☯️",
+        room: "五行阁",
+        accent: "#f59e0b",
+        minutes: 4,
+        status: "ready",
+        desc: "把木火土金水拖进相生/相克循环，再完成关系速答。",
+        grid: [2, 0],
+        modules: ["tcm-m1"],
+        cards: ["tcm-c06", "tcm-c07", "tcm-c08", "tcm-c09", "tcm-c10"],
+        subjectId: "tcm-nursing",
+    },
+    {
+        id: "tcm-syndrome",
+        title: "辨证模拟",
+        subtitle: "读病例·辨证型·选护则",
+        icon: "🧩",
+        room: "辨证室",
+        accent: "#34d399",
+        minutes: 6,
+        status: "ready",
+        desc: "8 个虚构病例，从症状提取证型与护理原则，逐步看解析。",
+        grid: [0, 1],
+        modules: ["tcm-m3", "tcm-m4", "tcm-m8"],
+        cards: ["tcm-c99", "tcm-c100", "tcm-c101", "tcm-c102", "tcm-c108"],
+        subjectId: "tcm-nursing",
+    },
+    {
+        id: "tcm-techniques",
+        title: "护理技术馆",
+        subtitle: "七项技术·安全核对",
+        icon: "🔥",
+        room: "技术馆",
+        accent: "#fb7185",
+        minutes: 6,
+        status: "ready",
+        desc: "艾灸、拔罐、刮痧、耳穴、按摩、熏洗等适应/禁忌与安全核对。",
+        grid: [1, 1],
+        modules: ["tcm-m5"],
+        cards: [
+            "tcm-c55",
+            "tcm-c57",
+            "tcm-c59",
+            "tcm-c60",
+            "tcm-c61",
+            "tcm-c63",
+            "tcm-c67",
+            "tcm-c68",
+            "tcm-c69",
+        ],
+        subjectId: "tcm-nursing",
+    },
 ];
 
-export function getGame(id: string | undefined): GameMeta | undefined {
-    return GAMES.find((game) => game.id === id);
+export function getGame(
+    id: string | undefined,
+    subjectId?: string,
+): GameMeta | undefined {
+    const game = GAMES.find((item) => item.id === id);
+    if (!game) return undefined;
+    if (subjectId && gameSubjectId(game) !== subjectId) return undefined;
+    return game;
 }
 
 /** 卡片详情里的「去实战」：优先开放中的专属游戏，最后才推荐 boss */
-export function gameForCard(cardId: string): GameMeta | undefined {
-    const matches = GAMES.filter((game) => game.cards.includes(cardId));
+export function gameForCard(
+    cardId: string,
+    subjectId?: string,
+): GameMeta | undefined {
+    const matches = GAMES.filter(
+        (game) =>
+            game.cards.includes(cardId) &&
+            (!subjectId || gameSubjectId(game) === subjectId),
+    );
     return (
         matches
             .filter((game) => game.status === "ready")
@@ -136,8 +246,15 @@ export function gameForCard(cardId: string): GameMeta | undefined {
 }
 
 /** 薄弱模块推荐：优先开放的专属游戏，其次综合游戏 */
-export function gameForModule(moduleId: string): GameMeta | undefined {
-    const matches = GAMES.filter((game) => game.modules.includes(moduleId));
+export function gameForModule(
+    moduleId: string,
+    subjectId?: string,
+): GameMeta | undefined {
+    const matches = GAMES.filter(
+        (game) =>
+            game.modules.includes(moduleId) &&
+            (!subjectId || gameSubjectId(game) === subjectId),
+    );
     return (
         matches
             .filter((game) => game.status === "ready")

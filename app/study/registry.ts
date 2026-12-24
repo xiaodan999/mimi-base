@@ -16,5 +16,9 @@ export async function loadSubject(
         const module = await import("./subjects/nursing-qc");
         return module.default;
     }
+    if (id === "tcm-nursing") {
+        const module = await import("./subjects/tcm-nursing");
+        return module.default;
+    }
     return undefined;
 }
