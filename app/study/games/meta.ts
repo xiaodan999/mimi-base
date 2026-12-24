@@ -188,14 +188,6 @@ export const BADGES: BadgeDef[] = [
         check: (p) => (p.games?.["tcm-syndrome"]?.best ?? 0) >= 80,
     },
     {
-        id: "tcm-technique-safe",
-        name: "安全操作",
-        desc: "《护理技术馆》拿到 3 星",
-        icon: "🔥",
-        subjectId: "tcm-nursing",
-        check: (p) => (p.games?.["tcm-techniques"]?.stars ?? 0) >= 3,
-    },
-    {
         id: "rank-nurse",
         name: "护师上线",
         desc: "累计 400 XP",

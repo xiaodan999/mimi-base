@@ -15,13 +15,7 @@ describe("game registry subject scoping", () => {
 
         expect(nursing).toContain("ward-hazard");
         expect(nursing).toContain("shift");
-        expect(tcm).toEqual([
-            "tcm-anatomy",
-            "tcm-zangfu",
-            "tcm-five",
-            "tcm-syndrome",
-            "tcm-techniques",
-        ]);
+        expect(tcm).toEqual(["tcm-zangfu", "tcm-five", "tcm-syndrome"]);
         expect(nursing.filter((id) => tcm.includes(id))).toEqual([]);
         expect(nursing.length + tcm.length).toBe(GAMES.length);
     });
@@ -34,12 +28,10 @@ describe("game registry subject scoping", () => {
     });
 
     test("card and module recommendations stay inside the subject", () => {
-        expect(gameForCard("tcm-c55", "tcm-nursing")?.id).toBe(
-            "tcm-techniques",
-        );
-        expect(gameForCard("tcm-c55", "nursing-qc")).toBeUndefined();
-        expect(gameForModule("tcm-m1", "tcm-nursing")?.id).toBe("tcm-five");
-        expect(gameForModule("tcm-m1", "nursing-qc")).toBeUndefined();
+        expect(gameForCard("tcm-bc07", "tcm-nursing")?.id).toBe("tcm-five");
+        expect(gameForCard("tcm-bc07", "nursing-qc")).toBeUndefined();
+        expect(gameForModule("tcm-m3", "tcm-nursing")?.id).toBe("tcm-five");
+        expect(gameForModule("tcm-m3", "nursing-qc")).toBeUndefined();
         expect(gameForModule("m1", "nursing-qc")?.id).toBe("ward-hazard");
     });
 });

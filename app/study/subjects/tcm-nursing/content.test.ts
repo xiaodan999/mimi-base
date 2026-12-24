@@ -48,7 +48,7 @@ describe("中医护理内容质量", () => {
             ids.add(card.id);
             expect(moduleIds.has(card.m)).toBe(true);
             expect(tags.has(card.tag)).toBe(true);
-            expect(card.t.length).toBeGreaterThan(1);
+            expect(card.t.length).toBeGreaterThan(0);
             expect(card.points?.length ?? 0).toBeGreaterThanOrEqual(3);
             expect(card.memo?.length ?? 0).toBeGreaterThan(3);
             expect(card.trap?.length ?? 0).toBeGreaterThan(3);

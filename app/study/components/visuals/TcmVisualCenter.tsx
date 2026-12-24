@@ -1,22 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 
 import type { Card } from "../../types";
 import { useStudy } from "../StudyContext";
 import { WIDGETS } from "../widgets/registry";
 import "@/app/study/tcm.css";
 
-const TcmAnatomyGame = lazy(
-    () => import("@/app/study/games/tcm/anatomy/TcmAnatomyGame"),
-);
-
-type VisualCategory = "basic" | "nursing" | "technique" | "acupoint";
-
 type VisualMeta = {
     demo: string;
     title: string;
     desc: string;
-    category: VisualCategory;
     icon: string;
 };
 
@@ -24,138 +17,45 @@ const VISUALS: VisualMeta[] = [
     {
         demo: "tcm-yinyang",
         title: "阴阳消长与转化",
-        desc: "拖动阴阳比例，观察太极图与四时/昼夜变化。",
-        category: "basic",
+        desc: "点四态或拖滑杆，看阴阳比例与太极变化。",
         icon: "☯️",
     },
     {
         demo: "tcm-five-elements",
         title: "五行相生相克",
-        desc: "点击五行节点，分别查看相生与相克循环。",
-        category: "basic",
+        desc: "点击五行节点，分别看相生和相克。",
         icon: "🌳",
     },
     {
         demo: "tcm-qi-blood",
         title: "气血津液关系",
         desc: "动画演示气为血之帅、血为气之母。",
-        category: "basic",
         icon: "🩸",
     },
     {
         demo: "tcm-zangxiang",
         title: "藏象五脏六腑",
-        desc: "点击脏腑，对照中医功能与现代解剖概念。",
-        category: "basic",
+        desc: "点击脏腑，看中医功能与现代解剖对照。",
         icon: "🫀",
     },
     {
         demo: "tcm-meridian",
-        title: "十二经脉流注",
-        desc: "按顺序播放十二经脉流注与走向。",
-        category: "basic",
+        title: "十二经脉走向与流注",
+        desc: "按顺序看十二经脉走向和流注次序。",
         icon: "🧭",
     },
     {
         demo: "tcm-four-diagnosis",
         title: "四诊：望闻问切",
-        desc: "逐步播放四诊要点与护理观察示例。",
-        category: "basic",
+        desc: "逐步看四诊要点和简单护理例子。",
         icon: "🔍",
     },
     {
         demo: "tcm-eight-principles",
         title: "八纲辨证",
-        desc: "表里、寒热、虚实、阴阳互动分类。",
-        category: "basic",
+        desc: "表里、寒热、虚实、阴阳简单分类。",
         icon: "⚖️",
     },
-    {
-        demo: "tcm-constitution",
-        title: "九种体质辨识",
-        desc: "选择体质类型查看特征与调护方向。",
-        category: "nursing",
-        icon: "🧬",
-    },
-    {
-        demo: "tcm-emotion",
-        title: "情志护理",
-        desc: "选择临床情境，查看沟通与情志护理思路。",
-        category: "nursing",
-        icon: "💬",
-    },
-    {
-        demo: "tcm-diet",
-        title: "食疗原则与宜忌",
-        desc: "按证型/体质查看一般饮食方向与注意。",
-        category: "nursing",
-        icon: "🥣",
-    },
-    {
-        demo: "tcm-herb-safety",
-        title: "中药服药与安全",
-        desc: "点击风险情境，查看中西药相互作用提示。",
-        category: "nursing",
-        icon: "💊",
-    },
-    {
-        demo: "tcm-moxibustion",
-        title: "艾灸原理与安全",
-        desc: "切换灸法，观察距离、热感与防烫伤要点。",
-        category: "technique",
-        icon: "🔥",
-    },
-    {
-        demo: "tcm-cupping",
-        title: "拔罐负压原理",
-        desc: "剖面动画 + 安全情境判断。",
-        category: "technique",
-        icon: "🫙",
-    },
-    {
-        demo: "tcm-scraping",
-        title: "刮痧方向与操作",
-        desc: "正确与错误刮痧手法对比。",
-        category: "technique",
-        icon: "🪶",
-    },
-    {
-        demo: "tcm-ear",
-        title: "耳穴压豆",
-        desc: "点击耳廓穴位，查看按压与留置注意。",
-        category: "technique",
-        icon: "👂",
-    },
-    {
-        demo: "tcm-massage",
-        title: "穴位按摩基本手法",
-        desc: "认识按、摩、推、揉、拿、点六法。",
-        category: "technique",
-        icon: "🤲",
-    },
-    {
-        demo: "tcm-acupoint",
-        title: "常用穴位定位",
-        desc: "点击穴位或做定位小测。",
-        category: "acupoint",
-        icon: "📍",
-    },
-];
-
-const CATEGORY_LABEL: Record<VisualCategory | "all", string> = {
-    all: "全部",
-    basic: "基础理论",
-    nursing: "护理基础",
-    technique: "护理技术",
-    acupoint: "穴位",
-};
-
-const CATEGORIES: (VisualCategory | "all")[] = [
-    "all",
-    "basic",
-    "nursing",
-    "technique",
-    "acupoint",
 ];
 
 function dummyCard(demo: string, title: string): Card {
@@ -169,13 +69,7 @@ function dummyCard(demo: string, title: string): Card {
 
 export default function TcmVisualCenter() {
     const { subject } = useStudy();
-    const [category, setCategory] = useState<VisualCategory | "all">("all");
     const [active, setActive] = useState<string>("tcm-yinyang");
-    const [mode3d, setMode3d] = useState<"meridian" | "zangfu">("meridian");
-
-    const filtered = VISUALS.filter(
-        (item) => category === "all" || item.category === category,
-    );
     const activeMeta =
         VISUALS.find((item) => item.demo === active) ?? VISUALS[0];
     const Widget = WIDGETS[activeMeta.demo];
@@ -188,44 +82,16 @@ export default function TcmVisualCenter() {
         <div className="tcm-visual">
             <div className="st-card tcm-visual-hero">
                 <div className="tcm-plan-kicker">VISUAL LEARNING CENTER</div>
-                <div className="text-[19px] font-extrabold">视觉学习中心</div>
+                <div className="text-[19px] font-extrabold">基础视觉演示</div>
                 <div className="st-tiny mt-1">
-                    用动画 SVG、互动模型和可旋转 3D
-                    人体把抽象的中医概念变成看得见的图。所有动画均为概念示意，不是字面生理机制；
-                    3D
-                    人体与穴位位置为教学示意，不能替代教材定位与临床操作规范。
+                    用简单的动画和图示帮助你记住基础概念。所有动画都是示意，
+                    不是真实生理过程，也不考深奥细节。
                 </div>
             </div>
 
-            <div
-                className="tcm-visual-tabs"
-                role="tablist"
-                aria-label="视觉分类"
-            >
-                {CATEGORIES.map((item) => (
-                    <button
-                        key={item}
-                        type="button"
-                        role="tab"
-                        aria-selected={category === item}
-                        className={category === item ? "on" : ""}
-                        onClick={() => {
-                            setCategory(item);
-                            const first = VISUALS.find(
-                                (visual) =>
-                                    item === "all" || visual.category === item,
-                            );
-                            if (first) setActive(first.demo);
-                        }}
-                    >
-                        {CATEGORY_LABEL[item]}
-                    </button>
-                ))}
-            </div>
-
-            <div className="st-sec">互动动画与图示（{filtered.length}）</div>
+            <div className="st-sec">选择演示（{VISUALS.length}）</div>
             <div className="tcm-visual-grid">
-                {filtered.map((item) => (
+                {VISUALS.map((item) => (
                     <button
                         key={item.demo}
                         type="button"
@@ -255,7 +121,7 @@ export default function TcmVisualCenter() {
                 <Suspense
                     fallback={
                         <div className="st-tiny tcm-visual-loading">
-                            互动加载中…
+                            演示加载中…
                         </div>
                     }
                 >
@@ -269,74 +135,18 @@ export default function TcmVisualCenter() {
                 </Suspense>
             </div>
 
-            <div className="st-sec">3D 互动模型</div>
             <div className="st-card">
-                <div className="st-between">
-                    <div>
-                        <div className="text-[14px] font-extrabold">
-                            🧭 3D 人体经络与穴位 / 藏象脏腑
-                        </div>
-                        <div className="st-tiny mt-1">
-                            可旋转、缩放、切换正面/背面/侧面；点击穴位或脏腑查看说明。
-                            3D 模型为示意，WebGL 不可用时会自动显示静态示意图。
-                        </div>
-                    </div>
-                    <Link
-                        to="/study/$subjectId/$section"
-                        params={{
-                            subjectId: subject.id,
-                            section: "games",
-                        }}
-                        search={{
-                            game:
-                                mode3d === "meridian"
-                                    ? "tcm-anatomy"
-                                    : "tcm-zangfu",
-                        }}
-                        className="st-btn sm line"
-                    >
-                        全屏打开 ↗
-                    </Link>
+                <div className="text-[13px] font-extrabold">
+                    🎮 想动手练一下？
                 </div>
-                <div className="tcm-visual-tabs" style={{ marginTop: 12 }}>
-                    <button
-                        type="button"
-                        className={mode3d === "meridian" ? "on" : ""}
-                        onClick={() => setMode3d("meridian")}
-                    >
-                        经络与穴位
-                    </button>
-                    <button
-                        type="button"
-                        className={mode3d === "zangfu" ? "on" : ""}
-                        onClick={() => setMode3d("zangfu")}
-                    >
-                        藏象脏腑
-                    </button>
+                <div className="st-tiny mt-1">
+                    三个小互动都只围绕基础内容：五行生克、3D
+                    藏象脏腑、常见证型模拟。
                 </div>
-                <div className="tcm-visual-3d">
-                    <Suspense
-                        fallback={
-                            <div className="st-tiny tcm-visual-loading">
-                                3D 模型加载中…
-                            </div>
-                        }
-                    >
-                        <TcmAnatomyGame mode={mode3d} embedded />
-                    </Suspense>
-                </div>
-            </div>
-
-            <div className="st-card">
-                <div className="st-between">
-                    <div>
-                        <div className="text-[13px] font-extrabold">
-                            🎮 五行生克互动游戏
-                        </div>
-                        <div className="st-tiny mt-1">
-                            拖拽排列相生、相克循环，并完成关系速答。
-                        </div>
-                    </div>
+                <div
+                    className="st-row mt-2"
+                    style={{ flexWrap: "wrap", gap: 8 }}
+                >
                     <Link
                         to="/study/$subjectId/$section"
                         params={{
@@ -346,7 +156,29 @@ export default function TcmVisualCenter() {
                         search={{ game: "tcm-five" }}
                         className="st-btn sm line"
                     >
-                        去玩 →
+                        五行生克
+                    </Link>
+                    <Link
+                        to="/study/$subjectId/$section"
+                        params={{
+                            subjectId: subject.id,
+                            section: "games",
+                        }}
+                        search={{ game: "tcm-zangfu" }}
+                        className="st-btn sm line"
+                    >
+                        3D 藏象
+                    </Link>
+                    <Link
+                        to="/study/$subjectId/$section"
+                        params={{
+                            subjectId: subject.id,
+                            section: "games",
+                        }}
+                        search={{ game: "tcm-syndrome" }}
+                        className="st-btn sm line"
+                    >
+                        辨证模拟
                     </Link>
                 </div>
             </div>

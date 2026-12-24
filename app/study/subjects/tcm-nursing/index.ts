@@ -1,58 +1,49 @@
 import type { Card, QuizItem, StudySubject } from "../../types";
 import {
-    bank as acupointsBank,
-    cards as acupointsCards,
-} from "./content/acupoints";
+    bank as etiologyBank,
+    cards as etiologyCards,
+} from "./content/etiology-diagnostics";
 import {
-    bank as comprehensiveBank,
-    cards as comprehensiveCards,
-} from "./content/comprehensive";
+    bank as foundationsBank,
+    cards as foundationsCards,
+} from "./content/foundations";
 import {
-    bank as diagnosticsBank,
-    cards as diagnosticsCards,
-} from "./content/diagnostics";
-import { bank as materiaBank, cards as materiaCards } from "./content/materia";
-import { bank as nursingBank, cards as nursingCards } from "./content/nursing";
+    bank as qiMeridianBank,
+    cards as qiMeridianCards,
+} from "./content/qi-meridian";
 import {
-    bank as techniquesBank,
-    cards as techniquesCards,
-} from "./content/techniques";
-import { bank as yinyangBank, cards as yinyangCards } from "./content/yinyang";
+    bank as syndromeBank,
+    cards as syndromeCards,
+} from "./content/syndrome-treatment";
 import {
     bank as zangxiangBank,
     cards as zangxiangCards,
-} from "./content/zangxiang";
-import { TCM_MODULE, TCM_MODULES } from "./modules";
+} from "./content/zangxiang-simple";
+import { TCM_MODULES } from "./modules";
 import { TCM_DISCLAIMER, TCM_REFERENCES, TCM_SCOPE_NOTE } from "./sources";
 
 export const TCM_CARDS: Card[] = [
-    ...yinyangCards,
+    ...foundationsCards,
     ...zangxiangCards,
-    ...diagnosticsCards,
-    ...nursingCards,
-    ...techniquesCards,
-    ...acupointsCards,
-    ...materiaCards,
-    ...comprehensiveCards,
+    ...qiMeridianCards,
+    ...etiologyCards,
+    ...syndromeCards,
 ];
 
 export const TCM_BANK: QuizItem[] = [
-    ...yinyangBank,
+    ...foundationsBank,
     ...zangxiangBank,
-    ...diagnosticsBank,
-    ...nursingBank,
-    ...techniquesBank,
-    ...acupointsBank,
-    ...materiaBank,
-    ...comprehensiveBank,
+    ...qiMeridianBank,
+    ...etiologyBank,
+    ...syndromeBank,
 ];
 
-export const TCM_MODULE_IDS = Object.values(TCM_MODULE);
+export const TCM_MODULE_IDS = Object.values(TCM_MODULES);
 
 export const tcmNursing: StudySubject = {
     id: "tcm-nursing",
     title: "中医护理",
-    subtitle: "第一季护理理论考试（中医知识）· 模拟练习",
+    subtitle: "第一季护理理论考试（中医知识）· 基础提纲版",
     kind: "quiz",
     icon: "🌿",
     accent: "#0d9488",
