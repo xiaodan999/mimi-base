@@ -291,7 +291,8 @@ export default defineConfig(({ mode }) => {
                 // Split each route (and its study data) into its own chunk.
                 autoCodeSplitting: true,
             }),
-            viteReact(),
+            // Oxc's Rust port of React Compiler (oxc-transform-react).
+            viteReact({ compiler: true }),
             preconnectPocketBase,
             swVersionPlugin(),
             pdfjsAssetsPlugin(),
