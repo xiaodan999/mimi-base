@@ -43,6 +43,9 @@ const TcmFiveElementsGame = lazy(
 const TcmSyndromeGame = lazy(
     () => import("@/app/study/games/tcm/syndrome/SyndromeGame"),
 );
+const TcmTechniqueGame = lazy(
+    () => import("@/app/study/games/tcm/techniques/TechniqueExplorerGame"),
+);
 
 export const Route = createFileRoute(
     "/_protected/_main/study/$subjectId/$section",
@@ -116,12 +119,16 @@ function Section() {
             content = <QuizSection quick={Boolean(quick)} />;
             break;
         case "games":
-            if (game === "tcm-zangfu") {
+            if (game === "tcm-anatomy") {
+                content = <TcmAnatomyGame mode="meridian" />;
+            } else if (game === "tcm-zangfu") {
                 content = <TcmAnatomyGame mode="zangfu" />;
             } else if (game === "tcm-five") {
                 content = <TcmFiveElementsGame />;
             } else if (game === "tcm-syndrome") {
                 content = <TcmSyndromeGame />;
+            } else if (game === "tcm-techniques") {
+                content = <TcmTechniqueGame />;
             } else if (game === "ward-hazard") {
                 content = <WardHazardGame />;
             } else if (game === "blood-room") {

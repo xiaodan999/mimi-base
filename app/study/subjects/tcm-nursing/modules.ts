@@ -1,8 +1,11 @@
 import type { Module } from "../../types";
 
 /**
- * 中医知识基础版模块：严格按考试提纲的 10 个部分组织。
- * 只保留护士基础考试需要掌握的内容，不考深奥的辨证细节或针灸中药专业内容。
+ * 中医护理科目的模块清单。
+ *
+ * 前 10 个是按考试提纲整理的基础理论，后 5 个是实用的护理操作、穴位、
+ * 中药饮食与综合情景。模块 id 统一带 `tcm-` 前缀，避免与护理质控科目的
+ * m1..m7 冲突（实战小游戏与错题推荐按模块 id 关联）。
  */
 export const TCM_MODULE = {
     features: "tcm-m1",
@@ -15,6 +18,11 @@ export const TCM_MODULE = {
     diagnostics: "tcm-m8",
     syndrome: "tcm-m9",
     treatment: "tcm-m10",
+    nursing: "tcm-m11",
+    techniques: "tcm-m12",
+    acupoints: "tcm-m13",
+    materia: "tcm-m14",
+    comprehensive: "tcm-m15",
 } as const;
 
 export type TcmModuleId = (typeof TCM_MODULE)[keyof typeof TCM_MODULE];
@@ -89,5 +97,40 @@ export const TCM_MODULES: Module[] = [
         icon: "🛠️",
         c: "#16a34a",
         desc: "基本治则 · 汗吐下和温清补消八法",
+    },
+    {
+        id: TCM_MODULE.nursing,
+        name: "中医护理基础",
+        icon: "🌿",
+        c: "#10b981",
+        desc: "整体观念 · 辨证施护 · 情志饮食起居",
+    },
+    {
+        id: TCM_MODULE.techniques,
+        name: "中医护理技术",
+        icon: "🔥",
+        c: "#f97316",
+        desc: "艾灸 · 拔罐 · 刮痧 · 耳穴 · 按摩 · 熏洗",
+    },
+    {
+        id: TCM_MODULE.acupoints,
+        name: "常见穴位速记",
+        icon: "📍",
+        c: "#0ea5e9",
+        desc: "定位 · 归经 · 主治 · 注意事项",
+    },
+    {
+        id: TCM_MODULE.materia,
+        name: "中药与饮食",
+        icon: "🍵",
+        c: "#14b8a6",
+        desc: "中药分类 · 服药安全 · 食疗宜忌",
+    },
+    {
+        id: TCM_MODULE.comprehensive,
+        name: "综合辨证情景",
+        icon: "🧩",
+        c: "#ec4899",
+        desc: "病例情景 · 辨证施护 · 综合模拟",
     },
 ];

@@ -160,7 +160,7 @@ export default function SubjectHome() {
                     <b>🎮 {hasTcmFeatures ? "互动实战" : "3D 实战"}</b>
                     <span>
                         {hasTcmFeatures
-                            ? "五行生克 · 3D 藏象 · 辨证模拟"
+                            ? "3D 经络 · 艾灸耳穴 · 五行生克 · 辨证模拟"
                             : ward
                               ? `${starText(ward.stars)} 最佳 ${ward.best} 分`
                               : "夜巡病房，找出 8 处安全隐患"}

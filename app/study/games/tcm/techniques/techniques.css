@@ -1,0 +1,1523 @@
+/* ==========================================================================
+   《中医护理技术探索》
+   所有自定义类名统一 tcmtex- 前缀；颜色基于 games.css 的 --g-* 令牌，
+   并保留本游戏的 --tcmtex-* 变量，方便随主题调整。
+   ========================================================================== */
+
+.tcmtex {
+    --g-bg: #0b1220;
+    --g-panel: #111d30;
+    --g-panel2: #16253c;
+    --g-line: #24344d;
+    --g-line2: #2f4664;
+    --g-ink: #e6eefc;
+    --g-muted: #93a7c4;
+    --g-dim: #64748b;
+    --g-accent: #38bdf8;
+    --g-ok: #34d399;
+    --g-warn: #fbbf24;
+    --g-bad: #fb7185;
+
+    --tcmtex-bg: var(--g-bg);
+    --tcmtex-panel: var(--g-panel);
+    --tcmtex-panel-2: var(--g-panel2);
+    --tcmtex-line: var(--g-line);
+    --tcmtex-line-2: var(--g-line2);
+    --tcmtex-ink: var(--g-ink);
+    --tcmtex-muted: #a8bad4;
+    --tcmtex-dim: #7b8ea9;
+    --tcmtex-accent: #fb923c;
+    --tcmtex-tint: rgba(251, 146, 60, 0.16);
+    --tcmtex-ok: var(--g-ok);
+    --tcmtex-warn: var(--g-warn);
+    --tcmtex-bad: var(--g-bad);
+
+    color: var(--tcmtex-ink);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tcmtex *,
+.tcmtex *::before,
+.tcmtex *::after {
+    box-sizing: border-box;
+}
+
+.tcmtex button {
+    font-family: inherit;
+}
+
+.tcmtex :focus-visible {
+    outline: 2px solid var(--tcmtex-accent);
+    outline-offset: 2px;
+}
+
+/* ---------------- 按钮 ---------------- */
+
+.tcmtex-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 1px solid var(--tcmtex-line-2);
+    border-radius: 12px;
+    background: var(--tcmtex-panel-2);
+    color: var(--tcmtex-ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease,
+        filter 0.15s ease;
+}
+
+.tcmtex-btn:hover {
+    border-color: var(--tcmtex-accent);
+}
+
+.tcmtex-btn:active {
+    transform: scale(0.97);
+}
+
+.tcmtex-btn.primary {
+    border-color: transparent;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.28),
+            rgba(255, 255, 255, 0) 55%
+        ),
+        var(--tcmtex-accent);
+    color: #04121f;
+    box-shadow: 0 10px 26px -16px var(--tcmtex-accent);
+}
+
+.tcmtex-btn.primary:hover {
+    filter: brightness(1.06);
+}
+
+.tcmtex-btn.lg {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 14.5px;
+}
+
+.tcmtex-btn.sm {
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* ---------------- 开场 ---------------- */
+
+.tcmtex-intro {
+    display: flex;
+    min-height: 520px;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 20px;
+    background:
+        radial-gradient(90% 80% at 50% 0%, var(--tcmtex-tint), transparent 60%),
+        radial-gradient(
+            60% 60% at 85% 100%,
+            rgba(56, 189, 248, 0.1),
+            transparent 60%
+        ),
+        var(--tcmtex-bg);
+    box-shadow: 0 24px 50px -34px rgba(2, 8, 23, 0.95);
+}
+
+.tcmtex-intro-card {
+    width: min(100%, 660px);
+    padding: 26px 22px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 20px;
+    background: linear-gradient(
+        160deg,
+        rgba(22, 37, 60, 0.92),
+        rgba(13, 23, 40, 0.96)
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    text-align: left;
+}
+
+.tcmtex-kicker {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tcmtex-accent);
+}
+
+.tcmtex-intro h1 {
+    margin: 8px 0 0;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.tcmtex-intro-lead {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-intro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.tcmtex-intro-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--tcmtex-ink);
+    font-size: 11.5px;
+    font-weight: 800;
+}
+
+.tcmtex-intro-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    background: var(--tcmtex-tint);
+    color: var(--tcmtex-accent);
+}
+
+.tcmtex-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.tcmtex-intro-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tcmtex-intro-rules li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-intro-rules li::before {
+    position: absolute;
+    top: 7px;
+    left: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--tcmtex-accent);
+    box-shadow: 0 0 8px var(--tcmtex-accent);
+    content: "";
+}
+
+.tcmtex-intro .tcmtex-btn {
+    margin-top: 18px;
+}
+
+.tcmtex-intro-note {
+    margin: 12px 0 0;
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--tcmtex-dim);
+}
+
+/* ---------------- 探索外壳 ---------------- */
+
+.tcmtex-explore {
+    padding: 10px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 20px;
+    background:
+        radial-gradient(
+            120% 100% at 100% 0%,
+            var(--tcmtex-tint),
+            transparent 55%
+        ),
+        radial-gradient(
+            90% 60% at 0% 0%,
+            rgba(56, 189, 248, 0.06),
+            transparent 60%
+        ),
+        var(--tcmtex-bg);
+    box-shadow: 0 24px 50px -34px rgba(2, 8, 23, 0.95);
+}
+
+.tcmtex-shell {
+    min-width: 0;
+}
+
+.tcmtex-topbar {
+    padding: 2px 2px 10px;
+}
+
+.tcmtex-progress {
+    height: 6px;
+    margin: 10px 2px 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #1c2b43;
+}
+
+.tcmtex-progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tcmtex-accent);
+    box-shadow: 0 0 10px var(--tcmtex-accent);
+    transition: width 0.35s ease;
+}
+
+/* ---------------- 技术选择 ---------------- */
+
+.tcmtex-tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 2px 2px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tcmtex-line-2) transparent;
+}
+
+.tcmtex-tab {
+    position: relative;
+    display: flex;
+    min-width: 124px;
+    flex: 1 0 124px;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--tcmtex-ink);
+    text-align: left;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.tcmtex-tab:hover {
+    border-color: var(--tcmtex-line-2);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.tcmtex-tab:active {
+    transform: scale(0.98);
+}
+
+.tcmtex-tab.on {
+    border-color: var(--tcmtex-accent);
+    background: linear-gradient(
+        135deg,
+        var(--tcmtex-tint),
+        rgba(255, 255, 255, 0.03)
+    );
+    box-shadow: 0 10px 24px -18px var(--tcmtex-accent);
+}
+
+.tcmtex-tab-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 10px;
+    background: var(--tcmtex-tint);
+    color: var(--tcmtex-accent);
+}
+
+.tcmtex-tab.on .tcmtex-tab-icon {
+    border-color: transparent;
+    background: var(--tcmtex-accent);
+    color: #04121f;
+}
+
+.tcmtex-tab-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.tcmtex-tab-copy b {
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.tcmtex-tab-copy small {
+    font-size: 9.5px;
+    color: var(--tcmtex-dim);
+    white-space: nowrap;
+}
+
+.tcmtex-tab.on .tcmtex-tab-copy small {
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-tab.done .tcmtex-tab-copy small {
+    color: var(--tcmtex-ok);
+}
+
+.tcmtex-tab-check {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--tcmtex-ok);
+    font-size: 9px;
+    font-weight: 900;
+}
+
+/* ---------------- 主面板 ---------------- */
+
+.tcmtex-panel {
+    min-width: 0;
+    margin-top: 8px;
+    scroll-margin-top: 12px;
+}
+
+.tcmtex-hero {
+    display: grid;
+    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 18px;
+    background:
+        radial-gradient(80% 120% at 0% 0%, var(--tcmtex-tint), transparent 60%),
+        linear-gradient(135deg, rgba(22, 37, 60, 0.86), rgba(13, 23, 40, 0.9));
+}
+
+.tcmtex-hero-visual {
+    min-width: 0;
+}
+
+.tcmtex-hero-copy {
+    min-width: 0;
+}
+
+.tcmtex-hero h1 {
+    margin: 6px 0 0;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.tcmtex-tagline {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.tcmtex-tags span {
+    padding: 3px 8px;
+    border: 1px solid var(--tcmtex-line-2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--tcmtex-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tcmtex-keysafety {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--tcmtex-line);
+    border-left: 3px solid var(--tcmtex-accent);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.tcmtex-keysafety-label {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--tcmtex-accent);
+}
+
+.tcmtex-keysafety p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--tcmtex-ink);
+}
+
+/* ---------------- 示意图 ---------------- */
+
+.tcmtex-vis {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.tcmtex-vis text {
+    font-family: inherit;
+}
+
+.tcmtex-vis-stage {
+    fill: rgba(255, 255, 255, 0.025);
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 1;
+}
+
+.tcmtex-vis-skin {
+    fill: rgba(244, 196, 154, 0.14);
+    stroke: #e6b58f;
+    stroke-width: 1.6;
+}
+
+.tcmtex-vis-tool {
+    fill: var(--tcmtex-tint);
+    stroke: var(--tcmtex-accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.tcmtex-vis-tool-fill {
+    fill: var(--tcmtex-accent);
+    stroke: none;
+}
+
+.tcmtex-vis-tool-stroke {
+    stroke: var(--tcmtex-accent);
+    stroke-width: 18;
+    stroke-linecap: round;
+}
+
+.tcmtex-vis-line {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tcmtex-vis-line-circle {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 2;
+}
+
+.tcmtex-vis-soft {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 1.5;
+    opacity: 0.65;
+    stroke-linecap: round;
+}
+
+.tcmtex-vis-dash {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+    opacity: 0.85;
+}
+
+.tcmtex-vis-rim {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 2;
+}
+
+.tcmtex-vis-water {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 1.8;
+    opacity: 0.75;
+    stroke-linecap: round;
+}
+
+.tcmtex-vis-arrow-line {
+    stroke: var(--tcmtex-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 3 7;
+    animation: tcmtex-flow 1.8s linear infinite;
+}
+
+.tcmtex-vis-arrow {
+    fill: var(--tcmtex-accent);
+}
+
+.tcmtex-vis-dots circle {
+    fill: var(--tcmtex-accent);
+    opacity: 0.85;
+    animation: tcmtex-dot 2.4s ease-in-out infinite;
+}
+
+.tcmtex-vis-dots circle:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+.tcmtex-vis-dots circle:nth-child(3) {
+    animation-delay: 0.6s;
+}
+
+.tcmtex-vis-dots circle:nth-child(4) {
+    animation-delay: 0.9s;
+}
+
+.tcmtex-vis-patch {
+    fill: rgba(255, 255, 255, 0.08);
+    stroke: var(--tcmtex-accent);
+    stroke-width: 1.4;
+}
+
+.tcmtex-vis-seed {
+    fill: var(--tcmtex-accent);
+}
+
+.tcmtex-vis-glow {
+    fill: var(--tcmtex-accent);
+    opacity: 0.28;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tcmtex-pulse 2.4s ease-in-out infinite;
+}
+
+.tcmtex-vis-core {
+    fill: var(--tcmtex-accent);
+    stroke: rgba(255, 255, 255, 0.7);
+    stroke-width: 1;
+}
+
+.tcmtex-vis-ring {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 1.6;
+    opacity: 0.7;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tcmtex-ring 2.6s ease-out infinite;
+}
+
+.tcmtex-vis-heat {
+    fill: none;
+    stroke: var(--tcmtex-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.75;
+    animation: tcmtex-heat 2.4s ease-in-out infinite;
+}
+
+.tcmtex-delay-1 {
+    animation-delay: 0.4s;
+}
+
+.tcmtex-delay-2 {
+    animation-delay: 0.8s;
+}
+
+.tcmtex-vis-suction {
+    animation: tcmtex-suction 2.4s ease-in-out infinite;
+}
+
+.tcmtex-vis-label {
+    fill: var(--tcmtex-ink);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tcmtex-vis-sub {
+    fill: var(--tcmtex-muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.tcmtex-vis-dark {
+    fill: #f6dcc4;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tcmtex-vis-caption {
+    fill: var(--tcmtex-muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* ---------------- 通用卡片 ---------------- */
+
+.tcmtex-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 16px;
+    background: linear-gradient(
+        180deg,
+        rgba(22, 37, 60, 0.72),
+        rgba(15, 26, 44, 0.86)
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.tcmtex-card + .tcmtex-card {
+    margin-top: 10px;
+}
+
+.tcmtex-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tcmtex-card-kicker {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--tcmtex-accent);
+}
+
+.tcmtex-card h2 {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.tcmtex-card-lead {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-count {
+    display: inline-flex;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 8px;
+    border: 1px solid var(--tcmtex-line-2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--tcmtex-muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.tcmtex-count.done {
+    border-color: rgba(52, 211, 153, 0.4);
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--tcmtex-ok);
+}
+
+/* ---------------- 安全核对 ---------------- */
+
+.tcmtex-check {
+    margin-top: 12px;
+    background:
+        linear-gradient(135deg, var(--tcmtex-tint), rgba(15, 26, 44, 0.86) 65%),
+        var(--tcmtex-panel);
+}
+
+.tcmtex-check.done {
+    border-color: rgba(52, 211, 153, 0.38);
+}
+
+.tcmtex-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.tcmtex-check-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 12px;
+    background: rgba(8, 15, 27, 0.4);
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.tcmtex-check-item:hover {
+    border-color: var(--tcmtex-line-2);
+}
+
+.tcmtex-check-item.on {
+    border-color: rgba(52, 211, 153, 0.42);
+    background: rgba(52, 211, 153, 0.07);
+}
+
+.tcmtex-check-item input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tcmtex-check-box {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    margin-top: 1px;
+    border: 1.5px solid var(--tcmtex-line-2);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.03);
+    color: #04121f;
+    font-size: 12px;
+    font-weight: 900;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.tcmtex-check-item.on .tcmtex-check-box {
+    border-color: var(--tcmtex-ok);
+    background: var(--tcmtex-ok);
+}
+
+.tcmtex-check-item input:focus-visible + .tcmtex-check-box {
+    outline: 2px solid var(--tcmtex-accent);
+    outline-offset: 2px;
+}
+
+.tcmtex-check-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tcmtex-check-copy b {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+.tcmtex-check-copy small {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-check-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--tcmtex-line);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--tcmtex-dim);
+}
+
+.tcmtex-check-foot .tcmtex-btn {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 5px 10px;
+    border-color: rgba(52, 211, 153, 0.4);
+    border-radius: 9px;
+    background: rgba(52, 211, 153, 0.1);
+    color: var(--tcmtex-ok);
+    font-size: 11px;
+}
+
+.tcmtex-check-foot .tcmtex-btn:hover {
+    border-color: var(--tcmtex-ok);
+}
+
+.tcmtex-check.done .tcmtex-check-foot {
+    color: var(--tcmtex-ok);
+}
+
+/* ---------------- 内容 + 小测布局 ---------------- */
+
+.tcmtex-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    gap: 14px;
+    align-items: start;
+    margin-top: 12px;
+}
+
+.tcmtex-content {
+    min-width: 0;
+}
+
+.tcmtex-rail {
+    position: sticky;
+    top: 12px;
+    min-width: 0;
+    align-self: start;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tcmtex-line-2) transparent;
+}
+
+/* ---------------- 教学内容 ---------------- */
+
+.tcmtex-para {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--tcmtex-ink);
+}
+
+.tcmtex-note {
+    margin: 10px 0 0;
+    padding: 9px 11px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--tcmtex-muted);
+    font-size: 10.5px;
+    line-height: 1.65;
+}
+
+.tcmtex-note-warn {
+    border-left: 3px solid var(--tcmtex-warn);
+}
+
+.tcmtex-note-warn b {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--tcmtex-warn);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+}
+
+.tcmtex-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 9px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tcmtex-list li {
+    position: relative;
+    padding-left: 15px;
+    color: var(--tcmtex-ink);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.tcmtex-list li::before {
+    position: absolute;
+    top: 8px;
+    left: 2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--tcmtex-accent);
+    content: "";
+}
+
+.tcmtex-section-danger {
+    border-color: rgba(251, 113, 133, 0.28);
+    background: linear-gradient(
+        180deg,
+        rgba(251, 113, 133, 0.07),
+        rgba(15, 26, 44, 0.86) 55%
+    );
+}
+
+.tcmtex-section-danger .tcmtex-card-kicker {
+    color: var(--tcmtex-bad);
+}
+
+.tcmtex-list-warn li::before {
+    background: var(--tcmtex-bad);
+}
+
+.tcmtex-badge-danger {
+    padding: 3px 7px;
+    border: 1px solid rgba(251, 113, 133, 0.4);
+    border-radius: 999px;
+    background: rgba(251, 113, 133, 0.12);
+    color: var(--tcmtex-bad);
+    font-size: 9.5px;
+    font-weight: 800;
+}
+
+.tcmtex-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 9px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tcmtex-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.tcmtex-step-num {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    border: 1px solid var(--tcmtex-line-2);
+    border-radius: 8px;
+    background: var(--tcmtex-tint);
+    color: var(--tcmtex-accent);
+    font-size: 9.5px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.tcmtex-steps p {
+    margin: 1px 0 0;
+    color: var(--tcmtex-ink);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.tcmtex-adverse-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.tcmtex-adverse {
+    padding: 10px 11px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 12px;
+    background: rgba(8, 15, 27, 0.35);
+}
+
+.tcmtex-adverse h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 900;
+}
+
+.tcmtex-adverse h3 span {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border-radius: 6px;
+    background: rgba(251, 113, 133, 0.16);
+    color: var(--tcmtex-bad);
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.tcmtex-adverse p {
+    margin: 6px 0 0;
+    color: var(--tcmtex-muted);
+    font-size: 11.5px;
+    line-height: 1.65;
+}
+
+.tcmtex-adverse p b {
+    display: inline-block;
+    margin-right: 5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--tcmtex-ink);
+    font-size: 9.5px;
+}
+
+.tcmtex-disclaimer {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--tcmtex-line);
+    border-radius: 12px;
+    color: var(--tcmtex-dim);
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+/* ---------------- 随堂小测 ---------------- */
+
+.tcmtex-quiz-anchor {
+    scroll-margin-top: 12px;
+}
+
+.tcmtex-quiz {
+    border-color: var(--tcmtex-line-2);
+}
+
+.tcmtex-quiz.locked {
+    border-color: var(--tcmtex-line);
+}
+
+.tcmtex-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.tcmtex-question {
+    padding-top: 10px;
+    border-top: 1px solid var(--tcmtex-line);
+}
+
+.tcmtex-question:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.tcmtex-q-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.tcmtex-q-num {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 22px;
+    flex: 0 0 auto;
+    padding: 0 5px;
+    border-radius: 7px;
+    background: var(--tcmtex-tint);
+    color: var(--tcmtex-accent);
+    font-size: 9.5px;
+    font-weight: 900;
+}
+
+.tcmtex-q-head p {
+    margin: 0;
+    color: var(--tcmtex-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.tcmtex-options {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.tcmtex-option {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 8px 9px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 10px;
+    background: rgba(8, 15, 27, 0.4);
+    color: var(--tcmtex-ink);
+    font-size: 11px;
+    line-height: 1.55;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.tcmtex-option:hover:not(:disabled) {
+    border-color: var(--tcmtex-accent);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.tcmtex-option:disabled {
+    cursor: default;
+}
+
+.tcmtex-quiz.locked .tcmtex-option {
+    opacity: 0.55;
+}
+
+.tcmtex-option-key {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border: 1px solid var(--tcmtex-line-2);
+    border-radius: 6px;
+    color: var(--tcmtex-muted);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.tcmtex-option-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.tcmtex-option-mark {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.tcmtex-option.correct {
+    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(52, 211, 153, 0.1);
+}
+
+.tcmtex-option.correct .tcmtex-option-key {
+    border-color: var(--tcmtex-ok);
+    background: var(--tcmtex-ok);
+    color: #04121f;
+}
+
+.tcmtex-option.correct .tcmtex-option-mark {
+    color: var(--tcmtex-ok);
+}
+
+.tcmtex-option.wrong {
+    border-color: rgba(251, 113, 133, 0.55);
+    background: rgba(251, 113, 133, 0.1);
+}
+
+.tcmtex-option.wrong .tcmtex-option-key {
+    border-color: var(--tcmtex-bad);
+    background: var(--tcmtex-bad);
+    color: #21060b;
+}
+
+.tcmtex-option.wrong .tcmtex-option-mark {
+    color: var(--tcmtex-bad);
+}
+
+.tcmtex-feedback {
+    margin-top: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--tcmtex-line);
+    border-radius: 10px;
+    font-size: 10.5px;
+    line-height: 1.65;
+}
+
+.tcmtex-feedback b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+}
+
+.tcmtex-feedback span {
+    color: var(--tcmtex-muted);
+}
+
+.tcmtex-feedback.ok {
+    border-color: rgba(52, 211, 153, 0.4);
+    background: rgba(52, 211, 153, 0.07);
+}
+
+.tcmtex-feedback.ok b {
+    color: var(--tcmtex-ok);
+}
+
+.tcmtex-feedback.bad {
+    border-color: rgba(251, 113, 133, 0.4);
+    background: rgba(251, 113, 133, 0.07);
+}
+
+.tcmtex-feedback.bad b {
+    color: var(--tcmtex-bad);
+}
+
+.tcmtex-lock-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px dashed var(--tcmtex-line-2);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--tcmtex-dim);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.tcmtex-next {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    border-radius: 14px;
+    background: linear-gradient(
+        135deg,
+        rgba(52, 211, 153, 0.1),
+        rgba(15, 26, 44, 0.86)
+    );
+}
+
+.tcmtex-next p {
+    margin: 0 0 9px;
+    color: var(--tcmtex-muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.tcmtex-rail-hint {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px dashed var(--tcmtex-line);
+    border-radius: 12px;
+    color: var(--tcmtex-dim);
+    font-size: 10.5px;
+    line-height: 1.6;
+}
+
+.tcmtex-rail-hint b {
+    color: var(--tcmtex-muted);
+}
+
+/* ---------------- 结算 ---------------- */
+
+.tcmtex-result {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+/* ---------------- 动效 ---------------- */
+
+@keyframes tcmtex-flow {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
+@keyframes tcmtex-dot {
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes tcmtex-pulse {
+    0%,
+    100% {
+        opacity: 0.22;
+        transform: scale(0.92);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes tcmtex-ring {
+    0% {
+        opacity: 0.7;
+        transform: scale(0.7);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.25);
+    }
+}
+
+@keyframes tcmtex-heat {
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+    50% {
+        opacity: 0.85;
+    }
+}
+
+@keyframes tcmtex-suction {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+/* ---------------- 响应式 ---------------- */
+
+@media (max-width: 980px) {
+    .tcmtex-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tcmtex-rail {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+    }
+
+    .tcmtex-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .tcmtex-hero-visual {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 720px) {
+    .tcmtex-explore {
+        padding: 8px;
+        border-radius: 16px;
+    }
+
+    .tcmtex-intro {
+        min-height: 0;
+        padding: 10px;
+    }
+
+    .tcmtex-intro-card {
+        padding: 20px 16px;
+    }
+
+    .tcmtex-checks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tcmtex-hero {
+        padding: 12px;
+    }
+
+    .tcmtex-card {
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    .tcmtex-tab {
+        min-width: 118px;
+        flex-basis: 118px;
+    }
+
+    .tcmtex-intro-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tcmtex-topbar .tcmtex-btn.sm {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 420px) {
+    .tcmtex-hero h1 {
+        font-size: 26px;
+    }
+
+    .tcmtex-tab {
+        min-width: 110px;
+        flex-basis: 110px;
+    }
+
+    .tcmtex-check-item {
+        padding: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tcmtex-btn,
+    .tcmtex-tab,
+    .tcmtex-check-item,
+    .tcmtex-check-box,
+    .tcmtex-option,
+    .tcmtex-progress i,
+    .tcmtex .g-btn,
+    .tcmtex .g-back {
+        transition: none;
+    }
+
+    .tcmtex-vis-heat,
+    .tcmtex-vis-glow,
+    .tcmtex-vis-ring,
+    .tcmtex-vis-arrow-line,
+    .tcmtex-vis-dots circle,
+    .tcmtex-vis-suction {
+        animation: none;
+    }
+
+    .tcmtex-vis-arrow-line {
+        stroke-dasharray: none;
+    }
+
+    .tcmtex-vis-ring {
+        opacity: 0.35;
+    }
+}
