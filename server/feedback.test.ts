@@ -1324,14 +1324,14 @@ describe("feedback issue state service", () => {
     });
 
     test("requires auth and stays quiet when GitHub is unconfigured", async () => {
-        const { service, calls } = setup((url) => json({}, 404));
+        const { service, calls } = setup(() => json({}, 404));
         expect(
             (await service(issueStateRequest([issueReportId(1)], null)))
                 ?.status,
         ).toBe(401);
         expect(calls).toHaveLength(0);
 
-        const unconfigured = setup((url) => json({}, 404), {
+        const unconfigured = setup(() => json({}, 404), {
             githubToken: "",
         });
         const res = await unconfigured.service(
@@ -1396,7 +1396,7 @@ describe("feedback issue state service", () => {
     });
 
     test("rejects a malformed body", async () => {
-        const { service } = setup((url) => json({}, 404));
+        const { service } = setup(() => json({}, 404));
         const res = await service(
             new Request(`http://api.test${FEEDBACK_ISSUE_STATE_PATH}`, {
                 method: "POST",
@@ -1411,7 +1411,7 @@ describe("feedback issue state service", () => {
     });
 
     test("rejects a JSON null body without crashing", async () => {
-        const { service } = setup((url) => json({}, 404));
+        const { service } = setup(() => json({}, 404));
         for (const path of [FEEDBACK_ISSUE_STATE_PATH, FEEDBACK_REPORT_PATH]) {
             const res = await service(
                 new Request(`http://api.test${path}`, {

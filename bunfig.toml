@@ -1,5 +1,4 @@
 [fmt]
-# Matches the previous Prettier config exactly; verified against all 134 files.
 printWidth = 80
 tabWidth = 4
 useTabs = false
@@ -11,10 +10,10 @@ bracketSpacing = true
 arrowParens = "always"
 endOfLine = "lf"
 
-# Bun's native Tailwind sorter replaces prettier-plugin-tailwindcss.
+# Sort Tailwind utility classes using globals.css for class detection.
 sortTailwindcss = { stylesheet = "globals.css" }
-# Imports are sorted by the formatter: Biome runs lint-only here, so one tool
-# owns every rewrite and nothing fights over a file.
+# Imports are sorted by the formatter; `bun lint` only rewrites files with
+# --fix, so one tool owns every rewrite and nothing fights over a file.
 sortImports = true
 
 ignorePatterns = [
@@ -29,9 +28,17 @@ ignorePatterns = [
     "pocketbase/LICENSE.md",
 ]
 
-# Resolve new packages from the canonical npm registry. The checked-in
-# lockfile used to hard-code a China mirror for every tarball, which made CI
-# downloads slow; override locally with BUN_CONFIG_REGISTRY or
-# npm_config_registry when a faster mirror is available.
+# Bun's native linter. `components/ui/` is a shadcn fork, `pocketbase/` is
+# PocketBase JSVM (its globals come from the PocketBase runtime), and the
+# route tree is generated, so they stay outside lint.
+[lint]
+ignorePatterns = ["app/routeTree.gen.ts", "components/ui/", "pocketbase/"]
+
+[lint.rules]
+# Sanitizers deliberately strip ASCII control characters.
+"no-control-regex" = "off"
+
+# Resolve packages from the canonical npm registry. Override locally with
+# BUN_CONFIG_REGISTRY or npm_config_registry when a faster mirror is available.
 [install]
 registry = "https://registry.npmjs.org"

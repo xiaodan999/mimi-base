@@ -12,13 +12,16 @@
  * host function. Asyncify traps on the second successful call in one run, and
  * its interrupt handler is unreliable for a hot loop, so the parent's
  * `worker.terminate()` at SANDBOX_TIMEOUT_MS is the real time limit.
+ *
+ * The variant is imported directly so `compile:server` embeds exactly the
+ * wasm beside this module with `--asset` (AOT cannot read it from `$bunfs`).
  */
 
+import RELEASE_ASYNC from "@jitl/quickjs-wasmfile-release-asyncify";
 import {
     newQuickJSAsyncWASMModule,
     type QuickJSAsyncContext,
     type QuickJSAsyncRuntime,
-    RELEASE_ASYNC,
 } from "quickjs-emscripten";
 
 import {

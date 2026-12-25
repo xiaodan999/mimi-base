@@ -21,7 +21,7 @@ function Page() {
     // Bumping the attempt re-runs the effect for the retry button.
     const [attempt, setAttempt] = useState(0);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         let mounted = true;
         setLoading(true);
@@ -54,7 +54,7 @@ function Page() {
         return () => {
             mounted = false;
         };
-    }, [attempt]);
+    }, [attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const retry = () => setAttempt((value) => value + 1);
 

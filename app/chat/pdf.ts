@@ -65,9 +65,11 @@ async function openPdf(
     } catch (error) {
         const name = (error as { name?: string } | null)?.name;
         if (name === "PasswordException") {
-            throw new Error("这个 PDF 有密码，先取消密码再试");
+            throw new Error("这个 PDF 有密码，先取消密码再试", {
+                cause: error,
+            });
         }
-        throw new Error("这个 PDF 打不开，可能文件损坏了");
+        throw new Error("这个 PDF 打不开，可能文件损坏了", { cause: error });
     }
 }
 

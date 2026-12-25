@@ -147,7 +147,7 @@ async function pruneShellCache(cache) {
     const shell = await cache.match("/");
     // Offline install: keep whatever the previous worker cached.
     if (!shell) return;
-    let html = "";
+    let html;
     try {
         html = await shell.clone().text();
     } catch {

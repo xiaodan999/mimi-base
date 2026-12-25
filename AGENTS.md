@@ -29,8 +29,9 @@ issues and git history are the archive.
 
 ## Verify
 
-`bun run typecheck`, `bun test`, `bun run lint`, `bun run format:check`,
-`bun run build` (bundle budget), `bun run test:pb` (real PocketBase hooks).
+`bun run typecheck`, `bun test`, `bun lint`, `bun fmt --check`,
+`bun run build` (bundle budget), `bun run compile:server` (server AOT),
+`bun run test:pb` (real PocketBase hooks).
 Production layout: `bun run preview`; sign in at `/home?dev=test` and assert the
 URL left `/login`. Never lower `scripts/bundle-budget.json`, the coverage floor,
 or a policy test to make a change pass. A fix that touches PB hooks or counters
@@ -83,7 +84,8 @@ extends `pocketbase/pb_hooks/post_counters.test.js` and `app/feed/like.test.ts`.
   linter or formatter.
 - **Builds.** Output is `build/`. Vercel and Docker build separately;
   `VITE_POCKETBASE_URL` is the only origin switch. `DEV_BUILD` is true only for
-  `bun run preview`; never set it for a deploy.
+  `bun run preview`; never set it for a deploy. The app image runs a standalone
+  Bun AOT executable (`compile:server`); keep QuickJS's wasm `--asset`ed.
 - **UI.** `components/ui/` is a fork — see `components.json` and
   `scripts/code-contracts.test.ts`. Start pages at `components/PageHeader`,
   empty lists at `components/EmptyState`, media grids at

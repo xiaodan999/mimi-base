@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dir, "..");
@@ -12,7 +12,10 @@ function trackedFiles(): string[] {
     if (result.status !== 0) {
         throw new Error(`git ls-files failed: ${result.stderr}`);
     }
-    return result.stdout.split("\0").filter(Boolean);
+    return result.stdout
+        .split("\0")
+        .filter(Boolean)
+        .filter((file) => existsSync(path.join(root, file)));
 }
 
 function read(relative: string): string {
@@ -82,10 +85,11 @@ describe("code contracts", () => {
 
     test("no second formatter, linter or Tailwind config", () => {
         expect(
-            tracked.filter((file) =>
-                /(^|\/)(tailwind|postcss|prettier|eslint)\.config\./i.test(
-                    file,
-                ),
+            tracked.filter(
+                (file) =>
+                    /(^|\/)(tailwind|postcss|prettier|eslint|biome)\.config\./i.test(
+                        file,
+                    ) || /(^|\/)biome\.jsonc?$/i.test(file),
             ),
         ).toEqual([]);
         expect(
@@ -101,17 +105,16 @@ describe("code contracts", () => {
             dependencies: Record<string, string>;
             devDependencies: Record<string, string>;
         };
-        expect(
-            Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }),
-        ).not.toContain("prettier");
-        expect(
-            Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }),
-        ).not.toContain("eslint");
-        expect(
-            Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }),
-        ).not.toContain("tailwindcss-animate");
+        const deps = Object.keys({
+            ...pkg.dependencies,
+            ...pkg.devDependencies,
+        });
+        expect(deps).not.toContain("prettier");
+        expect(deps).not.toContain("eslint");
+        expect(deps).not.toContain("@biomejs/biome");
+        expect(deps).not.toContain("tailwindcss-animate");
         expect(Object.values(pkg.scripts).join(" ")).not.toMatch(
-            /\b(prettier|eslint)\b/,
+            /\b(prettier|eslint|biome)\b/,
         );
     });
 

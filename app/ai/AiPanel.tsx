@@ -153,7 +153,7 @@ export default function AiPanel({
         [cacheKey, cancel, href, runTask, settings, subtitle, title],
     );
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         if (!open) {
             startedRef.current = null;
@@ -193,7 +193,7 @@ export default function AiPanel({
                 void run(messages, []);
                 return;
         }
-    }, [open, cacheKey]);
+    }, [open, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // 后台任务（包括追问）还在跑时，重新打开面板也能看到进度
     const activeTask = tasks.find((task) => task.cacheKey === cacheKey);

@@ -1,11 +1,11 @@
 /**
  * Enforce the aggregate line-coverage floor after `bun test --coverage`.
  *
- * Bun 1.4.4 has no aggregate threshold flag (`--coverage-threshold` is
- * silently ignored) and `coverageThreshold` in bunfig.toml is enforced per
- * file, which cannot work here because many UI files legitimately have 0%
- * coverage. This reads the lcov report and averages each file's line
- * percentage to match the "All files" column in Bun's text summary.
+ * Bun has no aggregate threshold flag (`--coverage-threshold` is silently
+ * ignored) and `coverageThreshold` in bunfig.toml is enforced per file, which
+ * cannot work here because many UI files legitimately have 0% coverage. This
+ * reads the lcov report and averages each file's line percentage to match the
+ * "All files" column in Bun's text summary.
  */
 
 const LCOV_PATH = "tmp/coverage/lcov.info";

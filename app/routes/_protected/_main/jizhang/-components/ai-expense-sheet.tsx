@@ -136,7 +136,7 @@ export default function AiExpenseSheet({
         | null
     >(null);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         if (!open) {
             // 关着的时候还在解析，就保留这一笔，重新打开还能直接保存。
@@ -189,7 +189,7 @@ export default function AiExpenseSheet({
                 setReceipt(null);
                 return;
         }
-    }, [open]);
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!open) return;

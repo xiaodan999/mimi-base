@@ -81,9 +81,10 @@ Closes #99
 bun run typecheck
 bun run test
 bun run test:pb      # 真实 PocketBase 迁移/钩子
-bun run lint
-bun run format:check
+bun lint
+bun fmt --check
 bun run build
+bun run compile:server  # Bun AOT 服务端
 bun run preview      # 生产布局；用 /home?dev=test 登录
 ```
 

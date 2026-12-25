@@ -2,10 +2,14 @@
     "name": "mimi-base-server",
     "private": true,
     "type": "module",
-    "packageManager": "bun@1.4.4",
+    "packageManager": "bun@1.5.0",
     "dependencies": {
+        "@jitl/quickjs-wasmfile-release-asyncify": "0.32.0",
         "elysia": "^1.4.32",
         "ip2region": "^4.0.1",
-        "quickjs-emscripten": "^0.32.0"
+        "quickjs-emscripten": "0.32.0"
+    },
+    "devDependencies": {
+        "@types/bun": "^1.5.0"
     }
 }

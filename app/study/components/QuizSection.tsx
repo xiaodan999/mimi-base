@@ -49,12 +49,12 @@ export default function QuizSection({ quick }: { quick?: boolean }) {
         setSession({ items, mode: "practice", title: "智能复习" });
     };
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         if (!quick || autoStarted) return;
         setAutoStarted(true);
         startQuick();
-    }, [quick, autoStarted]);
+    }, [quick, autoStarted]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const startAiVariant = () => {
         const wrong = Object.keys(progress.wrong)

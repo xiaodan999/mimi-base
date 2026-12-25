@@ -92,7 +92,7 @@ export default function ExamSection() {
     };
 
     // 倒计时：每次 tick 重新排一个 1s 定时器，到点自动交卷
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         if (!preset || result) return;
         if (left <= 0) {
@@ -101,7 +101,7 @@ export default function ExamSection() {
         }
         const timer = window.setTimeout(() => setLeft((v) => v - 1), 1000);
         return () => window.clearTimeout(timer);
-    }, [preset, result, left]);
+    }, [preset, result, left]); // eslint-disable-line react-hooks/exhaustive-deps
 
     /* ---------------- 选卷 ---------------- */
     if (!preset) {

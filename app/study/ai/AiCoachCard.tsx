@@ -114,10 +114,10 @@ export default function AiCoachCard({ subject, progress }: Props) {
         }
     };
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         restore(find(cacheKey));
-    }, [cacheKey]);
+    }, [cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // 卡片在页面上时，用户看得到计划，不用再弹完成通知
     useEffect(() => {
@@ -126,11 +126,11 @@ export default function AiCoachCard({ subject, progress }: Props) {
 
     // 后台任务状态变化（跑完 / 失败 / 取消）也接上
     const activeTask = tasks.find((task) => task.key === cacheKey);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         if (!activeTask) return;
         restore(activeTask);
-    }, [activeTask]);
+    }, [activeTask]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const generate = useCallback(
         async (nextMinutes: number, force = false) => {

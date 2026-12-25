@@ -158,7 +158,7 @@ export function useAiFeature<T>(
         [find, getResult, runTask],
     );
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在 key / enabled 上重建，其余选项走 ref
+    // 故意只在 key / enabled 上重建，其余选项走 ref
     useEffect(() => {
         if (!enabled) {
             ticketRef.current += 1;
@@ -184,7 +184,7 @@ export function useAiFeature<T>(
         if ((opts.autoStart ?? true) && shouldAutoStart(decision.phase)) {
             void start();
         }
-    }, [key, enabled]);
+    }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!enabled || !key) return;

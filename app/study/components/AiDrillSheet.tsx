@@ -195,7 +195,7 @@ export default function AiDrillSheet({
     );
 
     // 打开时用统一决策接上后台任务 / 缓存结果（running 优先，再结果→缓存）。
-    // biome-ignore lint/correctness/useExhaustiveDependencies: 故意只在列出的依赖上重建
+    // 故意只在列出的依赖上重建
     useEffect(() => {
         if (!open) return;
         const byId = new Map(subject.bank.map((item) => [item.id, item]));
@@ -231,7 +231,7 @@ export default function AiDrillSheet({
         }
         // running：pick() 会接上同一个任务；none：开一个新的
         void pick();
-    }, [open]);
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!open) return;

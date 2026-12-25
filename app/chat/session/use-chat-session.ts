@@ -274,7 +274,7 @@ export function useChatSession({
                             parts: partialParts,
                             content: partial.content,
                             model: modelInfo.id,
-                            seq: seq++,
+                            seq,
                             status: "error",
                             error: message,
                         })

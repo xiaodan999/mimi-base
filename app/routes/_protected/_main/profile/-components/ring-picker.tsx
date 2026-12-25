@@ -147,7 +147,7 @@ export default function RingPicker({
     };
 
     const handleUpload = async () => {
-        let original: File | null = null;
+        let original: File | null;
         try {
             original = await showFilePicker("image/*").catch((error) => {
                 if (

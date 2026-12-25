@@ -69,12 +69,14 @@ function swVersionPlugin(): Plugin {
                 "utf8",
             );
             const version = `v${pkg.version}-${appSha.slice(0, 12)}`;
+            const anchor = /^const VERSION\s*=\s*.*?;\s*$/m;
+            if (!anchor.test(src)) {
+                throw new Error("sw.js: could not find the VERSION anchor");
+            }
             const injected = src.replace(
-                /^const VERSION\s*=\s*.*?;\s*$/m,
+                anchor,
                 `const VERSION = ${JSON.stringify(version)};`,
             );
-            if (injected === src)
-                throw new Error("sw.js: could not find the VERSION anchor");
             writeFileSync(path.join(outDir, "sw.js"), injected);
             writeFileSync(
                 path.join(outDir, "version.json"),

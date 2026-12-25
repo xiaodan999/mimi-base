@@ -66,10 +66,7 @@ describe("five element cycles", () => {
 
     test("nextInCycle wraps from metal to wood for overcoming", () => {
         expect(
-            OVERCOME_CYCLE.map((id, index) => [
-                id,
-                nextInCycle(OVERCOME_CYCLE, id),
-            ]),
+            OVERCOME_CYCLE.map((id) => [id, nextInCycle(OVERCOME_CYCLE, id)]),
         ).toEqual([
             ["wood", "earth"],
             ["earth", "water"],

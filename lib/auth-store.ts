@@ -287,7 +287,7 @@ export function createAuthStore(deps: AuthStoreDeps): AuthStore {
                 return commit({ status: "anonymous", user: null }, startedAt);
             }
 
-            let user: User | null = null;
+            let user: User | null;
             try {
                 // Protected files need a token before any avatar renders. A
                 // token failure must not sign the user out: the heartbeat

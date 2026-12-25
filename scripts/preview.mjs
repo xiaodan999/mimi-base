@@ -6,9 +6,9 @@
  *   bun scripts/preview.mjs
  *
  * Builds the app, starts PocketBase + the Bun API (`bun scripts/backends.ts`),
- * and serves `build/` the way the self-hosted deployment does: static files
- * with an SPA fallback, `/db` proxied to PocketBase (prefix stripped) and
- * `/api` proxied to the API. Then point a browser at the printed URL.
+ * and serves `build/` with the same static/SPA, `/db` (prefix stripped), and
+ * `/api` routing as the self-hosted deployment. Then point a browser at the
+ * printed URL.
  *
  * This replaces `bun run dev:frontend` for verification only. A Vite dev server
  * keeps a ~430MB process alive that serves the same thing; this adds ~30MB. It
@@ -450,7 +450,9 @@ function killBackends() {
     }
     try {
         process.kill(-db.pid, "SIGTERM");
-    } catch {}
+    } catch {
+        // Already exited.
+    }
 }
 process.on("exit", killBackends);
 for (const signal of ["SIGINT", "SIGTERM"]) {

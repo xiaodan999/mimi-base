@@ -11,8 +11,8 @@
 
 - 一台电脑（macOS、Linux 或 Windows）
 - 一个终端窗口（就是可以输入命令的黑框窗口）
-- 已经安装好 [Bun](https://bun.sh)（在终端里输入 `bun --version`，
-  能显示版本号就说明装好了）
+- 已经安装好 [Bun](https://bun.sh) 1.5 或更新版本（在终端里输入
+  `bun --version`，能显示 1.5+ 就说明装好了）
 
 ## 二、第一次运行（按顺序做）
 
@@ -29,8 +29,8 @@
     bun run install:server
     ```
 
-    `install:server` 只装服务端自己的依赖（`server/package.json`：ip2region、
-    QuickJS 沙箱），和前端构建分开；不装的话 Bun API 起不来，聊天里的数据
+    `install:server` 只装服务端自己的依赖（`server/package.json`：elysia、
+    ip2region、QuickJS 沙箱），和前端构建分开；不装的话 Bun API 起不来，聊天里的数据
     工具和沙箱会用不了（附件仍在浏览器里读取）。
 
     建议再运行一次 `bun run setup:hooks`，这样每次提交前会自动
@@ -163,18 +163,19 @@ AI 的配置（服务商、默认模型、本地模拟器）都写在 `.env.exam
 
 ## 六、常用命令
 
-| 命令                   | 作用                               |
-| ---------------------- | ---------------------------------- |
-| `bun run dev:all`      | 同时启动数据库和页面，手机可访问   |
-| `bun run dev:backend`  | 只启动数据库和 API                 |
-| `bun run dev:frontend` | 只启动页面                         |
-| `bun run build`        | 打包正式版本，并检查代码有没有错误 |
-| `bun run typecheck`    | 只检查代码类型（bun check）        |
-| `bun run lint`         | 检查代码规范（Biome）              |
-| `bun run format`       | 自动整理代码格式（bun fmt）        |
-| `bun run format:check` | 检查代码格式                       |
-| `bun run test`         | 运行单元测试                       |
-| `bun run setup:hooks`  | 启用提交前自动检查（只需运行一次） |
+| 命令                     | 作用                                        |
+| ------------------------ | ------------------------------------------- |
+| `bun run dev:all`        | 同时启动数据库和页面，手机可访问            |
+| `bun run dev:backend`    | 只启动数据库和 API                          |
+| `bun run dev:frontend`   | 只启动页面                                  |
+| `bun run build`          | 打包正式版本，并检查代码有没有错误          |
+| `bun run compile:server` | 用 Bun AOT 编译服务端（`build-aot/server`） |
+| `bun run typecheck`      | 只检查代码类型（bun check）                 |
+| `bun lint`               | 检查代码规范                                |
+| `bun fmt`                | 自动整理代码格式                            |
+| `bun fmt --check`        | 检查代码格式                                |
+| `bun run test`           | 运行单元测试                                |
+| `bun run setup:hooks`    | 启用提交前自动检查（只需运行一次）          |
 
 ## 七、项目目录（只列常见的）
 

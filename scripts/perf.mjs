@@ -87,7 +87,9 @@ function killBackends() {
     }
     try {
         process.kill(-db.pid, "SIGTERM");
-    } catch {}
+    } catch {
+        // Already exited.
+    }
 }
 process.on("exit", killBackends);
 
@@ -101,7 +103,9 @@ async function waitForStack() {
                     fetch(`http://127.0.0.1:${lock.apiPort}/api/health`),
                 ]);
                 if (pb.ok && api.ok) return lock;
-            } catch {}
+            } catch {
+                // Stack is still starting; retry.
+            }
         }
         await new Promise((r) => setTimeout(r, 250));
     }

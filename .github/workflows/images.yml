@@ -3,7 +3,7 @@ name: images
 # Builds the two runtime images and hands them to Watchtower.
 #
 # The frontend is still built by Vercel independently; this workflow produces
-# the self-hosted `mimi-base-app` (Bun API + SPA + QuickJS) and
+# the self-hosted `mimi-base-app` (standalone AOT API + SPA + QuickJS) and
 # `mimi-base-pb` (PocketBase + schema/hooks) images in Tencent Cloud Container
 # Registry, Hong Kong (hkccr.ccs.tencentyun.com). Watchtower watches those
 # container names and only updates when this workflow calls its HTTP API, so

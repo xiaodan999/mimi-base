@@ -430,7 +430,6 @@ export function buildStudyPlan(input: {
         const last = learningIndexes[learningIndexes.length - 1];
         labels[last] = "mock";
         learningIndexes.pop();
-        mockCounter += 1;
     }
 
     const learningTotal = learningIndexes.length;
